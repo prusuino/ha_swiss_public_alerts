@@ -6,7 +6,6 @@ import logging
 from datetime import timedelta
 from pathlib import Path
 
-from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -14,6 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import Alert, AlertswissApiError, AlertswissClient, FeedData
 from .issues import IssueReporter, async_clear_entry_issues
+from .static_files import async_serve_files
 from .const import (
     CONF_DATA_SOURCES,
     CONF_LANGUAGE,
@@ -196,16 +196,16 @@ def enabled_sources(entry: ConfigEntry) -> list[str]:
 async def async_setup_entry(hass: HomeAssistant, entry: SwissPublicAlertsConfigEntry) -> bool:
     """Set up Swiss Public Alerts from a config entry."""
     if not hass.data.get(f"{DOMAIN}_static_registered"):
-        await hass.http.async_register_static_paths(
-            [
-                StaticPathConfig(
-                    STATIC_URL_BASE,
-                    str(Path(__file__).parent / "static"),
-                    cache_headers=True,
-                )
-            ]
-        )
+        # Claimed before the await so two entries setting up at once do not
+        # register twice. The card is checked for a new version on every page
+        # load; the images keep the long cache they always had.
         hass.data[f"{DOMAIN}_static_registered"] = True
+        await async_serve_files(
+            hass,
+            STATIC_URL_BASE,
+            Path(__file__).parent / "static",
+            other_cache_control="public, max-age=2678400",
+        )
 
     async_register_view(hass)
 

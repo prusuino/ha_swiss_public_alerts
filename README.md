@@ -183,7 +183,7 @@ default_zoom: 8
 
 The entity ids above are the English form; on a German, French or Italian instance they differ — see [Entity ids](#entity-ids) for the localized forms and how to look yours up.
 
-> **After updating the integration:** the card is served with long-lived cache headers, so your browser may keep the old copy. If a new card feature does not show up, do a hard reload (Ctrl+F5 / Cmd+Shift+R), or append a version to the resource URL (e.g. `/swiss_public_alerts/static/alertswiss-ticker-card.js?v=2`).
+> **After updating the integration:** nothing to do. The browser asks Home Assistant on every page load whether the card file has changed, so a new version arrives on its own. Only right after the update to the first version that does this, a browser can still hold the old copy for up to a month: reload once with Ctrl+F5 / Cmd+Shift+R (in the Companion app: Settings → Companion app → Debugging → Reset frontend cache).
 
 ## Language
 

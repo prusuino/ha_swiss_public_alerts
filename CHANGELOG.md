@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The card updates itself.** The card file is no longer cached by the browser for 31 days: the browser now asks Home Assistant on every page load whether the file has changed and gets a short "not modified" until an update of the integration brings a new one. Existing resource entries keep working as they are, with or without a `?v=…` at the end. Right after this update a browser can still hold the old copy; one hard reload (Ctrl+F5, or "Reset frontend cache" in the Companion app) settles that for good. The images of the card keep their long cache.
+
 ## 1.9.0 — 2026-11-24
 
 - **Hazard maps for cards.** The integration now offers the danger level of every region for forest fire, flood and drought to dashboard cards. The *Switzerland* card of [Swiss Meteo](https://github.com/prusuino/ha_swiss_meteo) (1.9.0 or newer) shows them as layers. The data is the open geodata of the Federal Office for the Environment FOEN; it is read only when a card asks, kept for half an hour and then only transferred again when it changed (0.1 to 1 MB per map).
