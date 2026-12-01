@@ -29,7 +29,8 @@ class HomeAffectedBinarySensor(AlertswissEntity, BinarySensorEntity):
     """On when at least one alert area covers the home location.
 
     No device class on purpose: "safety" would render as unsafe/safe in the
-    frontend; the translation_key provides affected/not-affected state names.
+    frontend; the translation_key provides affected/not-affected state names
+    and, through icons.json, the icon of each state.
     """
 
     _attr_translation_key = "home_affected"
@@ -40,10 +41,6 @@ class HomeAffectedBinarySensor(AlertswissEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         return bool(self.coordinator.home_alerts())
-
-    @property
-    def icon(self) -> str:
-        return "mdi:home-alert" if self.is_on else "mdi:home-outline"
 
     @property
     def extra_state_attributes(self) -> dict:

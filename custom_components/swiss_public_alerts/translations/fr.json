@@ -200,5 +200,13 @@
       "title": "Swiss Public Alerts : code postal {plz} inconnu",
       "description": "Le code postal {plz} ne figure pas dans les données de localisation du portail des dangers naturels, les capteurs de dangers naturels sont donc indisponibles. Vérifie le code postal dans le dialogue « Configurer » de l'entrée ; un NPA suisse à quatre chiffres est attendu. Cet avis disparaît dès que l'entrée se charge avec un code postal connu."
     }
+  },
+  "exceptions": {
+    "alertswiss_unreachable": {
+      "message": "Le flux Alertswiss n'a pas pu être lu : {error}"
+    },
+    "hazards_unreachable": {
+      "message": "Le portail des dangers naturels n'a pas pu être lu : {error}"
+    }
   }
 }

@@ -38,7 +38,13 @@ async def test_counts_home_alert_and_markers(hass: HomeAssistant, feeds: Feeds) 
 
     home = hass.states.get(entity_id(hass, entry, "home_alerts"))
     assert home.state == "1" and home.attributes["alerts"][0]["identifier"] == "POA-HOME"
-    assert hass.states.get(entity_id(hass, entry, "heartbeat_age")).state == "5.0"
+    # the heartbeat age is off for new installations: once enabled it carries the feed's figure
+    heartbeat = entity_id(hass, entry, "heartbeat_age")
+    assert hass.states.get(heartbeat) is None
+    er.async_get(hass).async_update_entity(heartbeat, disabled_by=None)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(heartbeat).state == "5.0"
 
     affected = hass.states.get(entity_id(hass, entry, "home_affected", "binary_sensor"))
     assert affected.state == "on"
@@ -48,7 +54,7 @@ async def test_counts_home_alert_and_markers(hass: HomeAssistant, feeds: Feeds) 
     assert affected.attributes["instructions"] == ["Keller meiden."]
     assert affected.attributes["contact"] == "Polizeinotruf: 117"
     assert affected.attributes["alerts"][0]["contact"] == "Polizeinotruf: 117"
-    assert affected.attributes["icon"] == "mdi:home-alert"
+    assert "icon" not in affected.attributes  # the icon of each state is in icons.json
 
     # one marker per alert with a place, the circle included
     circle = hass.states.get(_marker(hass, entry, "POA-CIRCLE"))
@@ -70,7 +76,7 @@ async def test_the_home_inside_a_circle_or_a_cut_out_zone(hass: HomeAssistant, f
     await refresh(hass, entry)
     affected = hass.states.get(entity_id(hass, entry, "home_affected", "binary_sensor"))
     assert affected.state == "off"
-    assert affected.attributes["alert_count"] == 0 and affected.attributes["icon"] == "mdi:home-outline"
+    assert affected.attributes["alert_count"] == 0 and "icon" not in affected.attributes
     assert hass.states.get(entity_id(hass, entry, "active_alerts")).state == "1"
 
 

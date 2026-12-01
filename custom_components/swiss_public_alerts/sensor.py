@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import AlertswissCoordinator, HazardsCoordinator, RuntimeData
 from .api import _clean_text
-from .const import DOMAIN, HAZARD_ICONS, HAZARD_TYPES, MAX_LISTED_ALERTS
+from .const import DOMAIN, HAZARD_TYPES, MAX_LISTED_ALERTS
 from .entity import AlertswissEntity, HazardsEntity
 
 # The coordinator fetches the data; entities never call the feeds themselves.
@@ -40,7 +40,6 @@ class ActiveAlertsSensor(AlertswissEntity, SensorEntity):
 
     _attr_translation_key = "active_alerts"
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_icon = "mdi:alert-circle-outline"
 
     def __init__(self, coordinator: AlertswissCoordinator) -> None:
         super().__init__(coordinator, "active_alerts")
@@ -60,7 +59,6 @@ class HomeAlertsSensor(AlertswissEntity, SensorEntity):
 
     _attr_translation_key = "home_alerts"
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_icon = "mdi:home-alert"
 
     def __init__(self, coordinator: AlertswissCoordinator) -> None:
         super().__init__(coordinator, "home_alerts")
@@ -81,7 +79,9 @@ class HeartbeatSensor(AlertswissEntity, SensorEntity):
     _attr_translation_key = "heartbeat_age"
     _attr_native_unit_of_measurement = UnitOfTime.SECONDS
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_icon = "mdi:heart-pulse"
+    # A figure about the feed itself, moving with every refresh: off for new
+    # installations, there for whoever wants to watch the feed.
+    _attr_entity_registry_enabled_default = False
     _attr_suggested_display_precision = 0
 
     def __init__(self, coordinator: AlertswissCoordinator) -> None:
@@ -104,7 +104,6 @@ class HazardLevelSensor(HazardsEntity, SensorEntity):
         super().__init__(coordinator, f"hazard_{key}")
         self._hazard_type = hazard_type
         self._attr_translation_key = f"hazard_{key}"
-        self._attr_icon = HAZARD_ICONS.get(hazard_type, "mdi:alert")
 
     def _state(self):
         if self.coordinator.data is None:
@@ -135,7 +134,6 @@ class HighestHazardSensor(HazardsEntity, SensorEntity):
 
     _attr_translation_key = "highest_hazard"
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_icon = "mdi:alert-octagram"
 
     def __init__(self, coordinator: HazardsCoordinator) -> None:
         super().__init__(coordinator, "highest_hazard")

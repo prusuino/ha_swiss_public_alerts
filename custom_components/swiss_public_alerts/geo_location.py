@@ -155,7 +155,8 @@ class AlertGeolocationEvent(GeolocationEvent):
     _attr_source = DOMAIN
     _attr_unit_of_measurement = UnitOfLength.KILOMETERS
     _attr_should_poll = False
-    _attr_icon = "mdi:alert"
+    # The key of the icon in icons.json; the name stays the alert's title.
+    _attr_translation_key = "alert"
     # Hidden from auto-generated maps (default map dashboard / strategies) so
     # alerts only appear on map cards that reference the source explicitly.
     # This applies to entities registered for the first time; whether an

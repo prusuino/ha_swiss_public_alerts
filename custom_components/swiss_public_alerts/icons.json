@@ -1,4 +1,69 @@
 {
+  "entity": {
+    "binary_sensor": {
+      "home_affected": {
+        "default": "mdi:home-outline",
+        "state": {
+          "on": "mdi:home-alert"
+        }
+      }
+    },
+    "geo_location": {
+      "alert": {
+        "default": "mdi:alert"
+      }
+    },
+    "sensor": {
+      "active_alerts": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "home_alerts": {
+        "default": "mdi:home-alert"
+      },
+      "heartbeat_age": {
+        "default": "mdi:heart-pulse"
+      },
+      "hazard_wind": {
+        "default": "mdi:weather-windy"
+      },
+      "hazard_thunderstorm": {
+        "default": "mdi:weather-lightning"
+      },
+      "hazard_rain": {
+        "default": "mdi:weather-pouring"
+      },
+      "hazard_snow": {
+        "default": "mdi:weather-snowy-heavy"
+      },
+      "hazard_slippery_roads": {
+        "default": "mdi:snowflake-alert"
+      },
+      "hazard_heat_wave": {
+        "default": "mdi:thermometer-alert"
+      },
+      "hazard_frost": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "hazard_forestfire": {
+        "default": "mdi:fire-alert"
+      },
+      "hazard_flood": {
+        "default": "mdi:home-flood"
+      },
+      "hazard_avalanches": {
+        "default": "mdi:landslide"
+      },
+      "hazard_drought": {
+        "default": "mdi:water-alert"
+      },
+      "hazard_earthquake": {
+        "default": "mdi:vibrate"
+      },
+      "highest_hazard": {
+        "default": "mdi:alert-octagram"
+      }
+    }
+  },
   "triggers": {
     "home_alert_started": {
       "trigger": "mdi:home-alert"

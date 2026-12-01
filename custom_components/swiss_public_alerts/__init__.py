@@ -83,7 +83,12 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
             feed = await self.client.async_fetch()
         except AlertswissApiError as err:
             self.issues.failure("unreachable", {"host": "alertswiss.ch"}, suffix="alertswiss")
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(
+                str(err),
+                translation_domain=DOMAIN,
+                translation_key="alertswiss_unreachable",
+                translation_placeholders={"error": str(err)},
+            ) from err
         self.issues.clear("unreachable", suffix="alertswiss")
         return feed
 
@@ -168,7 +173,12 @@ class HazardsCoordinator(DataUpdateCoordinator[HazardsData]):
             hazards = await self.client.async_fetch()
         except HazardsApiError as err:
             self.issues.failure("unreachable", {"host": "naturgefahren.ch"}, suffix="hazards")
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(
+                str(err),
+                translation_domain=DOMAIN,
+                translation_key="hazards_unreachable",
+                translation_placeholders={"error": str(err)},
+            ) from err
         self.issues.clear("unreachable", suffix="hazards")
         return hazards
 

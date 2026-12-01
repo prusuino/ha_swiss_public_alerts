@@ -54,21 +54,6 @@ HAZARD_TYPES = [
     "earthquake",
 ]
 
-HAZARD_ICONS = {
-    "wind": "mdi:weather-windy",
-    "thunderstorm": "mdi:weather-lightning",
-    "rain": "mdi:weather-pouring",
-    "snow": "mdi:weather-snowy-heavy",
-    "slippery-roads": "mdi:snowflake-alert",
-    "heat-wave": "mdi:thermometer-alert",
-    "frost": "mdi:snowflake-thermometer",
-    "forestfire": "mdi:fire-alert",
-    "flood": "mdi:home-flood",
-    "avalanches": "mdi:landslide",
-    "drought": "mdi:water-alert",
-    "earthquake": "mdi:vibrate",
-}
-
 LANGUAGES = ["de", "en", "fr", "it"]
 DEFAULT_LANGUAGE = "de"
 

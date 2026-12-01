@@ -200,5 +200,13 @@
       "title": "Swiss Public Alerts: Postleitzahl {plz} unbekannt",
       "description": "Die Postleitzahl {plz} ist nicht im Ortsdatensatz des Naturgefahrenportals, darum sind die Naturgefahren-Sensoren nicht verfügbar. Prüfe die Postleitzahl im Dialog „Konfigurieren“ des Eintrags; erwartet wird eine vierstellige Schweizer PLZ. Dieser Hinweis verschwindet, sobald der Eintrag mit einer bekannten PLZ lädt."
     }
+  },
+  "exceptions": {
+    "alertswiss_unreachable": {
+      "message": "Der Alertswiss-Feed konnte nicht gelesen werden: {error}"
+    },
+    "hazards_unreachable": {
+      "message": "Das Naturgefahrenportal konnte nicht gelesen werden: {error}"
+    }
   }
 }

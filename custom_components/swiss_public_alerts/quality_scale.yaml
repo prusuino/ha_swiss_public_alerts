@@ -74,10 +74,18 @@ rules:
     comment: One device; alerts are map markers, not devices.
   entity-category: done
   entity-device-class: done
-  entity-disabled-by-default: todo
-  entity-translations: done
-  exception-translations: todo
-  icon-translations: done
+  entity-disabled-by-default:
+    status: done
+    comment: The feed heartbeat age (diagnostic, changes with every refresh) is disabled by default; every other entity is a primary value.
+  entity-translations:
+    status: done
+    comment: Sensor and binary sensor names come from the translation files; a map marker carries the title of its alert, which is data.
+  exception-translations:
+    status: done
+    comment: Both UpdateFailed (Alertswiss, Natural Hazards Portal) carry a translation key (exceptions in strings.json).
+  icon-translations:
+    status: done
+    comment: Every entity icon, the two state icons of the binary sensor included, is in icons.json.
   reconfiguration-flow:
     status: exempt
     comment: Every setting is an option of the single entry (Configure).

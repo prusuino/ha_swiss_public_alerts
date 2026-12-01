@@ -200,5 +200,13 @@
       "title": "Swiss Public Alerts: codice postale {plz} sconosciuto",
       "description": "Il codice postale {plz} non è nei dati delle località del portale dei pericoli naturali, quindi i sensori dei pericoli naturali non sono disponibili. Controlla il codice postale nel dialogo «Configura» della voce; è atteso un NPA svizzero a quattro cifre. Questo avviso scompare appena la voce si carica con un codice postale noto."
     }
+  },
+  "exceptions": {
+    "alertswiss_unreachable": {
+      "message": "Non è stato possibile leggere il feed di Alertswiss: {error}"
+    },
+    "hazards_unreachable": {
+      "message": "Non è stato possibile leggere il portale dei pericoli naturali: {error}"
+    }
   }
 }
