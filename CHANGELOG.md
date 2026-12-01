@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 — 2026-12-01
 
 - **Quality scale: Gold.** The icons of all entities now come from the translation files (`icons.json`) instead of the code, the two errors a refresh can end with (Alertswiss or the Natural Hazards Portal cannot be read) carry a translated message in German, English, French and Italian, and the diagnostic sensor *Feed heartbeat age* is disabled by default.
 - **What you notice:** nothing on an existing installation. Entity ids, names, values, units and history are unchanged, and *Feed heartbeat age* stays enabled where it already exists; only new installations start with it disabled (enable it on the *Alertswiss* device page). One detail for templates: the entities no longer carry an `icon` state attribute, since Home Assistant now takes the icon from the integration's icon file; the icons shown are the same as before.
