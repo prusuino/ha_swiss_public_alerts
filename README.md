@@ -3,7 +3,7 @@
 ![Swiss Public Alerts](assets/readme_header.png)
 
 [![marketplace_badge](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://hacs.xyz/docs/marketplace/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/prusuino/ha_swiss_public_alerts/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/prusuino/ha_swiss_public_alerts)](https://github.com/prusuino/ha_swiss_public_alerts/releases)
 [![Validate](https://github.com/prusuino/ha_swiss_public_alerts/actions/workflows/validate.yml/badge.svg)](https://github.com/prusuino/ha_swiss_public_alerts/actions/workflows/validate.yml)
 [![Tests](https://github.com/prusuino/ha_swiss_public_alerts/actions/workflows/tests.yml/badge.svg)](https://github.com/prusuino/ha_swiss_public_alerts/actions/workflows/tests.yml)
@@ -39,9 +39,9 @@ Alertswiss publishes every alert with the **exact polygon of the affected area**
 | `sensor` **Active alerts Switzerland** | Number of active alerts nationwide, with per-alert summaries (canton code, severity, published time, distance from home) as attributes |
 | `sensor` **Alerts for home location** | Number of active alerts covering your home |
 | `sensor` **Feed heartbeat age** | Diagnostic: age of the Alertswiss feed heartbeat. **Disabled by default** on new installations; enable it on the *Alertswiss* device page if you want to watch the feed |
-| `geo_location.*` — see [Entity ids](#entity-ids) | One map marker per alert with an Alertswiss-style severity symbol (red diamond / orange triangle / blue circle) and the alert's summary as attributes; the marker goes unavailable while the feed is unreachable and is removed for good, entity registry entry included, once the alert expires. Hidden from auto-generated maps — they appear only on map cards that reference the `swiss_public_alerts` source explicitly |
+| `geo_location.*` — see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) | One map marker per alert with an Alertswiss-style severity symbol (red diamond / orange triangle / blue circle) and the alert's summary as attributes; the marker goes unavailable while the feed is unreachable and is removed for good, entity registry entry included, once the alert expires. Hidden from auto-generated maps — they appear only on map cards that reference the `swiss_public_alerts` source explicitly |
 
-Test alerts and all-clear messages are filtered out. Entity ids follow your Home Assistant language — see [Entity ids](#entity-ids).
+Test alerts and all-clear messages are filtered out. Entity ids follow your Home Assistant language — see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids).
 
 ## Natural hazard danger levels (optional)
 
@@ -181,7 +181,7 @@ entities:
 default_zoom: 8
 ```
 
-The entity ids above are the English form; on a German, French or Italian instance they differ — see [Entity ids](#entity-ids) for the localized forms and how to look yours up.
+The entity ids above are the English form; on a German, French or Italian instance they differ — see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) for the localized forms and how to look yours up.
 
 > **After updating the integration:** nothing to do. The browser asks Home Assistant on every page load whether the card file has changed, so a new version arrives on its own. Only right after the update to the first version that does this, a browser can still hold the old copy for up to a month: reload once with Ctrl+F5 / Cmd+Shift+R (in the Companion app: Settings → Companion app → Debugging → Reset frontend cache).
 
@@ -212,7 +212,7 @@ The integration is listed in the Marketplace default catalog (formerly the HACS 
 2. Search for **"Swiss Public Alerts"**.
 3. Select the **data sources** (Alertswiss alerts and/or natural hazard danger levels), and for the danger levels enter your **Swiss postal code**.
 4. Choose the feed language, the minimum severity to track (information / warning / alarm), and the update interval.
-5. Done — the entities and the map markers appear automatically. For a dashboard, see [Bundled cards & dashboard](#bundled-cards--dashboard).
+5. Done — the entities and the map markers appear automatically. For a dashboard, see [Bundled cards & dashboard](https://github.com/prusuino/ha_swiss_public_alerts#bundled-cards--dashboard).
 
 All options can be changed later via the integration's **Configure** button without re-adding it.
 
@@ -240,7 +240,7 @@ On 2026.11 or newer there are also two conditions, **Home location is affected**
 
 ### Building it yourself
 
-The binary sensor is designed for notifications — the alert text and the official behaviour instructions are right there in its attributes. The example uses the English entity id; see [Entity ids](#entity-ids) for yours:
+The binary sensor is designed for notifications — the alert text and the official behaviour instructions are right there in its attributes. The example uses the English entity id; see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) for yours:
 
 ```yaml
 triggers:
@@ -258,7 +258,7 @@ actions:
 
 ## Data source & license
 
-This integration reads the publicly published Alertswiss feed. That content is copyright of the Swiss federal authorities and licensed under **[CC BY-NC-SA 2.5](https://creativecommons.org/licenses/by-nc-sa/2.5/)** — free-of-charge, non-commercial use with the required source reference **"Quelle: www.alertswiss.ch"**, which every entity of this integration carries as its `attribution` attribute. The optional danger levels are read from the published data of the Natural Hazards Portal of the Confederation; those entities carry the attribution **"Quelle: www.naturgefahren.ch"**. See [NOTICE.md](NOTICE.md) for details, including the provenance of the bundled cantonal coats of arms.
+This integration reads the publicly published Alertswiss feed. That content is copyright of the Swiss federal authorities and licensed under **[CC BY-NC-SA 2.5](https://creativecommons.org/licenses/by-nc-sa/2.5/)** — free-of-charge, non-commercial use with the required source reference **"Quelle: www.alertswiss.ch"**, which every entity of this integration carries as its `attribution` attribute. The optional danger levels are read from the published data of the Natural Hazards Portal of the Confederation; those entities carry the attribution **"Quelle: www.naturgefahren.ch"**. See [NOTICE.md](https://github.com/prusuino/ha_swiss_public_alerts/blob/main/NOTICE.md) for details, including the provenance of the bundled cantonal coats of arms.
 
 ## Removal
 
@@ -286,7 +286,7 @@ This integration is provided **as-is, without any warranty**. Data is retrieved 
 
 ## License
 
-Source code: MIT — see [LICENSE](LICENSE). Alert data: CC BY-NC-SA 2.5 (Swiss federal authorities) — see [NOTICE.md](NOTICE.md).
+Source code: MIT — see [LICENSE](https://github.com/prusuino/ha_swiss_public_alerts/blob/main/LICENSE). Alert data: CC BY-NC-SA 2.5 (Swiss federal authorities) — see [NOTICE.md](https://github.com/prusuino/ha_swiss_public_alerts/blob/main/NOTICE.md).
 
 ## Related integrations
 
