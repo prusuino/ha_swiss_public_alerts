@@ -18,14 +18,19 @@ Optionally, it also tracks the **natural hazard danger levels** for your locatio
 
 ## Highlights
 
-- **Knows whether your home is affected**: your home location is tested against the official area of every alert — its polygon minus the zones the authority cut out, or its circle — not a radius guess.
-- **The full official text**: alert text and behaviour instructions on the sensor; test alerts and all-clear messages are filtered out.
-- **Alerts on the map and in numbers**: one marker per alert with a severity symbol, the number of alerts nationwide and for your home.
-- **Hazard maps for cards**: the danger level of every region for forest fire, flood and drought (open geodata of the FOEN), shown as layers by the *Switzerland* card of [Swiss Meteo](https://github.com/prusuino/ha_swiss_meteo); read only when a card asks.
-- **Natural hazard danger levels**: optionally the levels from naturgefahren.ch for twelve processes — from wind, thunderstorm and heat wave to flood, avalanches and forest fire — with a sensor for the highest one.
-- **Three dashboard cards**: ticker, alert and list, filtered by canton, distance or severity, all with a visual editor — plus a dashboard strategy.
-- **Built for the automation editor**: triggers (alert for the home location started, cleared, alert count increased), conditions (home location is / is not affected) and a notification blueprint — no templates needed.
-- **Set up in a minute**: pick the sources, the language and the minimum severity; German, English, French and Italian; diagnostics download with your coordinates redacted.
+- **Knows whether your home is affected**: your home location is tested against the official area of every alert, not a radius guess
+- **The full official text**: alert text and behaviour instructions on the sensor, test alerts and all-clear messages filtered out
+- **Natural hazard danger levels**: optionally the levels from naturgefahren.ch for twelve processes, with a sensor for the highest one
+- **Alerts on the map and in numbers**: one marker per alert with a severity symbol, the number of alerts nationwide and for your home
+- **Three dashboard cards**: ticker, alert and list, filtered by canton, distance or severity, plus a dashboard strategy
+- **Hazard maps for cards**: the danger level of every region for forest fire, flood and drought
+- **For automations**: three triggers, two conditions and a notification blueprint, no templates needed
+
+![The bundled cards on a dashboard: ticker, alert details with the machine translation note and the links of the authority, a map and the list of all alerts](assets/screenshot_dashboard.png)
+
+[![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=prusuino&repository=ha_swiss_public_alerts&category=integration)
+
+The hazard maps are open geodata of the FOEN, shown as layers by the *Switzerland* card of [Swiss Meteo](https://github.com/prusuino/ha_swiss_meteo) and read only when a card asks. Setup takes a minute: pick the sources, the language and the minimum severity. Names are in German, English, French and Italian.
 
 ## Background
 
@@ -83,9 +88,60 @@ The map markers are different again: a marker is named after the alert's title, 
 
   This lists the current alarms (severity *severe*), in any language.
 
-## Bundled cards & dashboard
+## Automations
 
-![The bundled cards on a dashboard: ticker, alert details with the machine translation note and the links of the authority, a map and the list of all alerts](assets/screenshot_dashboard.png)
+### Blueprint: notify on an alert for the home location
+
+The repository ships a blueprint that sends a notification to your phone when an Alertswiss alert covers your home location: title, publisher, the official description and the behaviour instructions. Import it once, then create an automation from it and pick the "home location affected" sensor and your phone:
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fprusuino%2Fha_swiss_public_alerts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fhome_alert_notification.yaml)
+
+An action field takes your own steps (a text-to-speech announcement, lights); the text is available there as `{{ message }}`.
+
+### Triggers and conditions in the automation editor
+
+On Home Assistant 2026.10 or newer the integration adds its own entries to the automation editor:
+
+| Trigger | Fires when |
+|---|---|
+| **Alert for the home location started** | the "home location affected" sensor switches on — also when the alert was published while the feed could not be reached; an alert that was already on before such an outage does not fire again |
+| **Alert for the home location cleared** | it switches off — after an outage only when it was on before |
+| **Alert count increased** | a count sensor goes up – a new alert was published, for all of Switzerland or for the home location, depending on the sensor you target; after an outage the count is compared with the one before it |
+
+On 2026.11 or newer there are also two conditions, **Home location is affected** and **Home location is not affected**. Each entry targets the integration's own entities; the usual *for* duration and behaviour options apply.
+
+The same in YAML, here a new alert anywhere in Switzerland while the home location is not affected (English entity ids):
+
+```yaml
+triggers:
+  - trigger: swiss_public_alerts.alert_count_increased
+    target:
+      entity_id: sensor.alertswiss_active_alerts_switzerland
+conditions:
+  - condition: swiss_public_alerts.home_is_not_affected
+    target:
+      entity_id: binary_sensor.alertswiss_home_location_affected
+```
+
+### Building it yourself
+
+The binary sensor is designed for notifications — the alert text and the official behaviour instructions are right there in its attributes. The example uses the English entity id; see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) for yours:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.alertswiss_home_location_affected
+    to: "on"
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "⚠️ {{ state_attr('binary_sensor.alertswiss_home_location_affected', 'title') }}"
+      message: >-
+        {{ state_attr('binary_sensor.alertswiss_home_location_affected', 'publisher') }}:
+        {{ state_attr('binary_sensor.alertswiss_home_location_affected', 'description') }}
+```
+
+## Bundled cards & dashboard
 
 The integration ships three Lovelace cards, all with a **visual editor** and available in the normal card picker:
 
@@ -216,55 +272,24 @@ The integration is listed in the Marketplace default catalog (formerly the HACS 
 
 All options can be changed later via the integration's **Configure** button without re-adding it.
 
-## Automations
-
-### Blueprint: notify on an alert for the home location
-
-The repository ships a blueprint that sends a notification to your phone when an Alertswiss alert covers your home location: title, publisher, the official description and the behaviour instructions. Import it once, then create an automation from it and pick the "home location affected" sensor and your phone:
-
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fprusuino%2Fha_swiss_public_alerts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fhome_alert_notification.yaml)
-
-An action field takes your own steps (a text-to-speech announcement, lights); the text is available there as `{{ message }}`.
-
-### Triggers and conditions in the automation editor
-
-On Home Assistant 2026.10 or newer the integration adds its own entries to the automation editor:
-
-| Trigger | Fires when |
-|---|---|
-| **Alert for the home location started** | the "home location affected" sensor switches on — also when the alert was published while the feed could not be reached; an alert that was already on before such an outage does not fire again |
-| **Alert for the home location cleared** | it switches off — after an outage only when it was on before |
-| **Alert count increased** | a count sensor goes up – a new alert was published, for all of Switzerland or for the home location, depending on the sensor you target; after an outage the count is compared with the one before it |
-
-On 2026.11 or newer there are also two conditions, **Home location is affected** and **Home location is not affected**. Each entry targets the integration's own entities; the usual *for* duration and behaviour options apply.
-
-### Building it yourself
-
-The binary sensor is designed for notifications — the alert text and the official behaviour instructions are right there in its attributes. The example uses the English entity id; see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) for yours:
-
-```yaml
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.alertswiss_home_location_affected
-    to: "on"
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: "⚠️ {{ state_attr('binary_sensor.alertswiss_home_location_affected', 'title') }}"
-      message: >-
-        {{ state_attr('binary_sensor.alertswiss_home_location_affected', 'publisher') }}:
-        {{ state_attr('binary_sensor.alertswiss_home_location_affected', 'description') }}
-```
-
-## Data source & license
-
-This integration reads the publicly published Alertswiss feed. That content is copyright of the Swiss federal authorities and licensed under **[CC BY-NC-SA 2.5](https://creativecommons.org/licenses/by-nc-sa/2.5/)** — free-of-charge, non-commercial use with the required source reference **"Quelle: www.alertswiss.ch"**, which every entity of this integration carries as its `attribution` attribute. The optional danger levels are read from the published data of the Natural Hazards Portal of the Confederation; those entities carry the attribution **"Quelle: www.naturgefahren.ch"**. See [NOTICE.md](https://github.com/prusuino/ha_swiss_public_alerts/blob/main/NOTICE.md) for details, including the provenance of the bundled cantonal coats of arms.
-
 ## Removal
 
 1. **Settings → Devices & services → Swiss Public Alerts**, open the entry's menu (⋮) and choose **Delete**. The entities, their history, the map markers and the device go with the entry.
 2. If you registered the bundled cards as dashboard resources, remove them under **Settings → Dashboards → Resources** and delete the dashboard built with them.
 3. Remove the integration itself in the **Marketplace** (or HACS), then restart Home Assistant. With a manual installation, delete `custom_components/swiss_public_alerts` instead.
+
+## Troubleshooting
+
+- **The entity ids of the examples do not exist on my instance.** The ids follow the language of your Home Assistant when an entity is first created; the examples use the English form. See [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) for the localized forms and how to look yours up.
+- **"Home location affected" stays off although there is an alert nearby.** The home location is tested against the official area, not a radius: zones an authority cut out of an area do not match, and an alert without any area cannot be matched at all (see [Background](https://github.com/prusuino/ha_swiss_public_alerts#background) and [Notes](https://github.com/prusuino/ha_swiss_public_alerts#notes)).
+- **A siren test or an all-clear does not show.** Test alerts and all-clear messages are filtered out (see [What it provides](https://github.com/prusuino/ha_swiss_public_alerts#what-it-provides)).
+- **There are no danger level sensors.** The default is Alertswiss only. Enable the data source and enter your Swiss postal code in the integration's **Configure** dialog (see [Natural hazard danger levels](https://github.com/prusuino/ha_swiss_public_alerts#natural-hazard-danger-levels-optional)). A postal code unknown to the hazard portal raises a notice under **Settings → Repairs**.
+- **The alert markers are not on my map.** They are hidden from auto-generated maps and appear only on map cards that reference the `swiss_public_alerts` source (see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids)).
+- **The feed heartbeat age sensor is missing.** It is disabled by default on new installations; enable it on the *Alertswiss* device page (see [What it provides](https://github.com/prusuino/ha_swiss_public_alerts#what-it-provides)).
+- **The cards are not in the card picker.** The card file is not registered as a dashboard resource yet: the integration serves it but does not write to your dashboard configuration. See [Register the card resource](https://github.com/prusuino/ha_swiss_public_alerts#1-register-the-card-resource-once).
+- **A card still looks like the old version after an update.** A browser can hold the old copy of the card file: reload once with Ctrl+F5 / Cmd+Shift+R (see the note at the end of [Bundled cards & dashboard](https://github.com/prusuino/ha_swiss_public_alerts#bundled-cards--dashboard)).
+- **Everything is "unavailable".** The feed could not be reached; the entities and the map markers turn unavailable rather than reporting stale data. After three failed refreshes in a row a notice appears under **Settings → Repairs** and disappears once the data is back (see [Notes](https://github.com/prusuino/ha_swiss_public_alerts#notes)).
+- **Something else.** Switch on debug logging on the integration's page (**Enable debug logging**), reproduce the problem, switch it off again and attach the log together with the entry's **Download diagnostics** file to an [issue](https://github.com/prusuino/ha_swiss_public_alerts/issues). Coordinates and distances are redacted; entity ids and names can contain a place name.
 
 ## Quality scale
 
@@ -279,6 +304,10 @@ The integration declares **Gold** on the [Home Assistant integration quality sca
 - This integration is unofficial and not affiliated with, endorsed by, or supported by the FOCP/BABS or Alertswiss.
 - **This is informational only.** For official alerting, use the [Alertswiss app](https://www.alert.swiss/) with its push notifications — it is the authoritative channel, works when your smart home does not, and covers you when you are away from home.
 - **Download diagnostics** (entry menu under **Settings → Devices & services**) gives the entry's configuration, what the integration last fetched and the current state of its entities, with coordinates, distances, credentials and the entry's title and unique id redacted. Entity ids and names stay readable and can contain a place or stop name, so look through the file before attaching it to a public issue.
+
+## Data source & license
+
+This integration reads the publicly published Alertswiss feed. That content is copyright of the Swiss federal authorities and licensed under **[CC BY-NC-SA 2.5](https://creativecommons.org/licenses/by-nc-sa/2.5/)** — free-of-charge, non-commercial use with the required source reference **"Quelle: www.alertswiss.ch"**, which every entity of this integration carries as its `attribution` attribute. The optional danger levels are read from the published data of the Natural Hazards Portal of the Confederation; those entities carry the attribution **"Quelle: www.naturgefahren.ch"**. See [NOTICE.md](https://github.com/prusuino/ha_swiss_public_alerts/blob/main/NOTICE.md) for details, including the provenance of the bundled cantonal coats of arms.
 
 ## Disclaimer
 
