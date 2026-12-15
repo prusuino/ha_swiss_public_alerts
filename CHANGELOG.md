@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1 — 2026-12-15
+
+- **README rewritten.** Short highlights at the top, the features as chapters of their own before the installation, then automations and troubleshooting. All links are full links, so they also work where the README is shown outside GitHub.
+- Nothing changes in how the integration works.
+
 ## 1.10.0 — 2026-12-01
 
 - **Quality scale: Gold.** The icons of all entities now come from the translation files (`icons.json`) instead of the code, the two errors a refresh can end with (Alertswiss or the Natural Hazards Portal cannot be read) carry a translated message in German, English, French and Italian, and the diagnostic sensor *Feed heartbeat age* is disabled by default.
