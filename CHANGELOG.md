@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 — 2026-12-17
+
+Alerts follow you when you are out, and you can hear of the ones next door.
 
 - **New: people on the move.** Choose persons under *Configure*, and each gets its own *affected* sensor and event entity that follow their position: you hear of an alert issued where they are, and when they travel into the area of an active one. It needs a location in Home Assistant, such as a phone with the Companion app. The position never leaves Home Assistant.
 - **New: alerts nearby.** Under *Configure* you can set a distance of up to 50 km. The event entities then also report alerts whose area ends that close to your home, one of your zones or a person on the move, with the distance and whether the place itself is affected. Off by default, so nothing changes unless you want it. If you use the blueprint *notify on every alert for a place*, import it again: it then writes the distance into the title.
