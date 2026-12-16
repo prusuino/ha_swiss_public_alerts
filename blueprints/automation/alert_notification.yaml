@@ -2,7 +2,8 @@ blueprint:
   name: Swiss Public Alerts – notify on every alert for a place
   description: >-
     Sends a notification to your phone for every single Alertswiss alert that
-    covers your home location or one of your zones: when it is issued, when
+    covers your home location, one of your zones or the place where a person
+    is: when it is issued, when
     it is escalated (for example from information to alarm) and when the
     authority gives the all-clear, with the official text and the behaviour
     instructions.
@@ -29,7 +30,7 @@ blueprint:
       name: Alert events
       description: >-
         The "Alert for the home location" event entity of Swiss Public
-        Alerts, or the one of a zone.
+        Alerts, or the one of a zone or person.
       selector:
         entity:
           multiple: true

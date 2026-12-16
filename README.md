@@ -21,6 +21,8 @@ Optionally, it also tracks the **natural hazard danger levels** for your locatio
 - **Knows whether your home is affected**: your home location is tested against the official area of every alert, not a radius guess
 - **Every single alert counts**: a second alert, an escalation from information to alarm and the official all-clear each arrive as an event of their own, with the full text
 - **More than home**: work, a holiday home or your parents' place, any zone gets its own sensor and its own events
+- **Wherever you are**: choose a person, and the alerts follow the position of their phone
+- **Nearby too, if you like**: set a distance, and alerts that end a few kilometres from you are reported as well
 - **The full official text**: alert text and behaviour instructions on the sensor, test alerts filtered out
 - **Natural hazard danger levels**: optionally the levels from naturgefahren.ch for twelve processes, with a sensor for the highest one
 - **Alerts on the map and in numbers**: one marker per alert with a severity symbol, the number of alerts nationwide and for your home
@@ -43,8 +45,8 @@ Alertswiss publishes every alert with the **exact polygon of the affected area**
 | Entity | Description |
 |---|---|
 | `binary_sensor` **Home location affected** | `on` when at least one active alert area covers your home. Attributes carry the full alert: title, description, official **behaviour instructions**, the authority's `contact` text, publisher, severity, published time, `link` and the further `links` the authority attached (address and text), `canton_code` and `cantons`, and `machine_translated` when Alertswiss translated the alert automatically — everything an automation needs to send a useful notification. All matching alerts are included in an `alerts` attribute |
-| `event` **Alert for the home location** | One event for everything that happens to an alert covering your home: `issued`, `escalated` (a higher severity), `updated`, `all_clear` and `ended` (no longer listed, without an all-clear). Attributes carry that very alert: title, description, instructions, contact, severity and `previous_severity`, publisher, link. See [Events](https://github.com/prusuino/ha_swiss_public_alerts#events-every-single-alert) |
-| `binary_sensor` **… affected** and `event` **Alert for …** per zone | The same two entities for every zone you choose, see [More places](https://github.com/prusuino/ha_swiss_public_alerts#more-places) |
+| `event` **Alert for the home location** | One event for everything that happens to an alert covering your home: `issued`, `escalated` (a higher severity), `updated`, `all_clear` and `ended` (no longer listed, without an all-clear). Attributes carry that very alert: title, description, instructions, contact, severity and `previous_severity`, publisher, link, and `affected` and `area_distance_km` (see [Alerts nearby](https://github.com/prusuino/ha_swiss_public_alerts#alerts-nearby)). See [Events](https://github.com/prusuino/ha_swiss_public_alerts#events-every-single-alert) |
+| `binary_sensor` **… affected** and `event` **Alert for …** per zone and person | The same two entities for every zone and every person you choose, see [More places](https://github.com/prusuino/ha_swiss_public_alerts#more-places) and [People on the move](https://github.com/prusuino/ha_swiss_public_alerts#people-on-the-move) |
 | `sensor` **Active alerts Switzerland** | Number of active alerts nationwide, with per-alert summaries (canton code, severity, published time, distance from home) as attributes |
 | `sensor` **Alerts for home location** | Number of active alerts covering your home |
 | `sensor` **Feed heartbeat age** | Diagnostic: age of the Alertswiss feed heartbeat. **Disabled by default** on new installations; enable it on the *Alertswiss* device page if you want to watch the feed |
@@ -59,7 +61,7 @@ The *home location affected* sensor answers "is there an alert right now?". It s
 - A revision by the authority is the same alert: `updated`, or `escalated` when the severity rose.
 - The all-clear comes with the authority's own text.
 - What was already announced is stored. After a restart of Home Assistant or an outage of the feed nothing is repeated, and an alert published in the meantime is announced then.
-- Right after the installation, and for a newly added zone, the alerts already active are taken as known.
+- Right after the installation, and for a newly added zone or person, the alerts already active are taken as known.
 
 ## More places
 
@@ -132,7 +134,7 @@ The map markers are different again: a marker is named after the alert's title, 
 
 ### Blueprint: notify on every alert for a place
 
-The repository ships a blueprint that sends a notification to your phone for every Alertswiss alert that covers your home location or one of your zones: when it is issued, when it is escalated and when the all-clear is given, with the official description and the behaviour instructions. Import it once, then create an automation from it and pick the *Alert for the home location* event entity and your phone:
+The repository ships a blueprint that sends a notification to your phone for every Alertswiss alert that covers your home location, one of your zones or the place where a person is: when it is issued, when it is escalated and when the all-clear is given, with the official description and the behaviour instructions. Import it once, then create an automation from it and pick the *Alert for the home location* event entity and your phone. For a person on the move, add their event entity too:
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fprusuino%2Fha_swiss_public_alerts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Falert_notification.yaml)
 
@@ -152,7 +154,7 @@ On Home Assistant 2026.10 or newer the integration adds its own entries to the a
 
 | Trigger | Fires when |
 |---|---|
-| **Alert for the home location started** | an alert begins to cover the home location, or the zone whose sensor you target: the sensor switches on, or a further alert joins while it is on. Also when the alert was published while the feed could not be reached; one that was already active before such an outage does not fire again |
+| **Alert for the home location started** | an alert begins to cover the home location, or the zone or person whose sensor you target: the sensor switches on, or a further alert joins while it is on. Also when the alert was published while the feed could not be reached; one that was already active before such an outage does not fire again |
 | **Alert for the home location cleared** | it switches off — after an outage only when it was on before |
 | **Alert count increased** | a count sensor goes up – a new alert was published, for all of Switzerland or for the home location, depending on the sensor you target; after an outage the count is compared with the one before it |
 | **Danger level reached** | a natural-hazard danger level rises to the level you choose or above it |
@@ -336,7 +338,8 @@ All options can be changed later via the integration's **Configure** button with
 ## Troubleshooting
 
 - **The entity ids of the examples do not exist on my instance.** The ids follow the language of your Home Assistant when an entity is first created; the examples use the English form. See [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids) for the localized forms and how to look yours up.
-- **"Home location affected" stays off although there is an alert nearby.** The home location is tested against the official area, not a radius: zones an authority cut out of an area do not match, and an alert without any area cannot be matched at all (see [Background](https://github.com/prusuino/ha_swiss_public_alerts#background) and [Notes](https://github.com/prusuino/ha_swiss_public_alerts#notes)).
+- **"Home location affected" stays off although there is an alert nearby.** The sensor tests the home location against the official area, not a radius; to hear of alerts beside it, set a distance (see [Alerts nearby](https://github.com/prusuino/ha_swiss_public_alerts#alerts-nearby)). Also, zones an authority cut out of an area do not match, and an alert without any area cannot be matched at all (see [Background](https://github.com/prusuino/ha_swiss_public_alerts#background) and [Notes](https://github.com/prusuino/ha_swiss_public_alerts#notes)).
+- **The sensor of a person is unavailable.** Home Assistant knows no position for them: the person needs a device with a location, and the Companion app the permission to send it (see [People on the move](https://github.com/prusuino/ha_swiss_public_alerts#people-on-the-move)).
 - **A siren test or an all-clear does not show.** Test alerts are filtered out, and an all-clear is no active alert: it arrives as an event (see [What it provides](https://github.com/prusuino/ha_swiss_public_alerts#what-it-provides)).
 - **There are no danger level sensors.** The default is Alertswiss only. Enable the data source and enter your Swiss postal code in the integration's **Configure** dialog (see [Natural hazard danger levels](https://github.com/prusuino/ha_swiss_public_alerts#natural-hazard-danger-levels-optional)). A postal code unknown to the hazard portal raises a notice under **Settings → Repairs**.
 - **The alert markers are not on my map.** They are hidden from auto-generated maps and appear only on map cards that reference the `swiss_public_alerts` source (see [Entity ids](https://github.com/prusuino/ha_swiss_public_alerts#entity-ids)).
@@ -352,12 +355,12 @@ The integration declares **Platinum** on the [Home Assistant integration quality
 
 ## Notes
 
-- **Repairs.** When Alertswiss or the natural hazard portal has not answered for three refreshes in a row, when the configured postal code is unknown to the hazard portal, or when a chosen zone no longer exists, a notice appears under **Settings → Repairs** that says what happened and what to do; it disappears on its own once the data is back or the postal code is corrected.
+- **Repairs.** When Alertswiss or the natural hazard portal has not answered for three refreshes in a row, when the configured postal code is unknown to the hazard portal, or when a chosen zone or person no longer exists, a notice appears under **Settings → Repairs** that says what happened and what to do; it disappears on its own once the data is back or the postal code is corrected.
 - The feed endpoint is the one the Alertswiss website itself uses, and the danger levels come from the published data of the Natural Hazards Portal website; neither is a formally documented API and both may change without notice. If a source becomes unreachable or changes, its entities — the map markers included — become `unavailable` rather than reporting stale data.
 - The postal-code-to-warning-region mapping is bundled with the integration as a snapshot of the portal's public location list; it is refreshed with integration updates.
 - An alert without any area (no polygon and no circle) cannot be matched against your home and gets no map marker; nationwide alerts always match. The canton of an alert is the one the feed names for its area; the publisher's name is only the fallback.
 - This integration is unofficial and not affiliated with, endorsed by, or supported by the FOCP/BABS or Alertswiss.
-- **This is informational only.** For official alerting, use the [Alertswiss app](https://www.alert.swiss/) with its push notifications — it is the authoritative channel, works when your smart home does not, and covers you when you are away from home.
+- **This is informational only.** For official alerting, use the [Alertswiss app](https://www.alert.swiss/) with its push notifications — it is the authoritative channel, works when your smart home does not, and reaches you without the delay of a position reported by Home Assistant.
 - **Download diagnostics** (entry menu under **Settings → Devices & services**) gives the entry's configuration, what the integration last fetched and the current state of its entities, with coordinates, distances, credentials and the entry's title and unique id redacted. Entity ids and names stay readable and can contain a place name (those of your zones are redacted), so look through the file before attaching it to a public issue.
 
 ## Data source & license
