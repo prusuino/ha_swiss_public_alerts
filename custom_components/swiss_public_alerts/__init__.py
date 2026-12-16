@@ -21,12 +21,14 @@ from .const import (
     CONF_DATA_SOURCES,
     CONF_LANGUAGE,
     CONF_MINIMUM_SEVERITY,
+    CONF_NEARBY_KM,
     CONF_PLACES,
     CONF_PLZ,
     CONF_UPDATE_INTERVAL,
     DEFAULT_DATA_SOURCES,
     DEFAULT_LANGUAGE,
     DEFAULT_MINIMUM_SEVERITY,
+    DEFAULT_NEARBY_KM,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     SEVERITY_RANK,
@@ -75,6 +77,11 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
     @property
     def minimum_severity(self) -> str:
         return str(self._option(self.entry, CONF_MINIMUM_SEVERITY, DEFAULT_MINIMUM_SEVERITY))
+
+    @property
+    def nearby_km(self) -> int:
+        """Up to which distance alerts beside a place are announced; 0: not."""
+        return int(self._option(self.entry, CONF_NEARBY_KM, DEFAULT_NEARBY_KM))
 
     def passes(self, alert: Alert) -> bool:
         """Whether an alert reaches the configured minimum severity.

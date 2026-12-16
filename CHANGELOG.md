@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **New: alerts nearby.** Under *Configure* you can set a distance of up to 50 km. The event entities then also report alerts whose area ends that close to your home or one of your zones, with the distance and whether the place itself is affected. Off by default, so nothing changes unless you want it. If you use the blueprint *notify on every alert for a place*, import it again: it then writes the distance into the title.
 - **Platinum** on the Home Assistant quality scale: the whole integration is strictly typed, and mypy checks it on every push. Nothing changes for your entities, settings or automations.
 
 ## 1.11.0 — 2026-12-16

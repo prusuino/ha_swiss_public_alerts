@@ -12,6 +12,10 @@ blueprint:
     is repeated after a restart or an outage of the feed.
 
 
+    With "Alerts nearby as well" set in the integration's options, alerts
+    close to the place are announced too, with the distance in the title.
+
+
     Add your own steps in the action field, for example a text-to-speech
     announcement or lights; `{{ title }}`, `{{ message }}`, `{{ event }}` and
     `{{ severity }}` are available there.
@@ -85,7 +89,10 @@ variables:
   notify_device: !input notify_device
   event: "{{ trigger.to_state.attributes.event_type }}"
   severity: "{{ trigger.to_state.attributes.severity }}"
-  title: "{{ trigger.to_state.attributes.title or 'Alertswiss' }}"
+  # Beside the place, not over it: the title says how far away.
+  title: >-
+    {% set a = trigger.to_state.attributes %}
+    {{ a.title or 'Alertswiss' }}{{ ' (%s km)' % a.area_distance_km if a.get('area_distance_km') else '' }}
   symbol: >-
     {{ {'all_clear': '✅', 'ended': '✅', 'updated': 'ℹ️'}.get(event, '🚨' if severity == 'severe' else '⚠️') }}
   message: >-

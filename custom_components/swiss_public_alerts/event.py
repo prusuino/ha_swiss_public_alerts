@@ -30,7 +30,8 @@ async def async_setup_entry(
 
 
 class AlertEvent(AlertswissEntity, EventEntity):
-    """The last thing that happened to an alert covering the place."""
+    """The last thing that happened to an alert covering the place, or one
+    within the distance set in the options."""
 
     _attr_event_types = EVENT_TYPES
 

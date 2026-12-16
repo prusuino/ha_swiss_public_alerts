@@ -7,13 +7,15 @@
         "data": {
           "data_sources": "Fonti di dati",
           "places": "Altri luoghi (zone)",
+          "nearby_km": "Anche le allerte nelle vicinanze",
           "plz": "Codice postale (per i gradi di pericolo naturale)",
           "language": "Lingua",
           "minimum_severity": "Gravità minima",
           "update_interval": "Intervallo di aggiornamento"
         },
         "data_description": {
-          "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone."
+          "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone.",
+          "nearby_km": "0: disattivato. Altrimenti le entità evento segnalano anche le allerte la cui zona termina entro questa distanza da un luogo sorvegliato. I sensori «interessato» restano invariati."
         }
       }
     },
@@ -34,13 +36,15 @@
         "data": {
           "data_sources": "Fonti di dati",
           "places": "Altri luoghi (zone)",
+          "nearby_km": "Anche le allerte nelle vicinanze",
           "plz": "Codice postale (per i gradi di pericolo naturale)",
           "language": "Lingua",
           "minimum_severity": "Gravità minima",
           "update_interval": "Intervallo di aggiornamento"
         },
         "data_description": {
-          "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone."
+          "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone.",
+          "nearby_km": "0: disattivato. Altrimenti le entità evento segnalano anche le allerte la cui zona termina entro questa distanza da un luogo sorvegliato. I sensori «interessato» restano invariati."
         }
       }
     },

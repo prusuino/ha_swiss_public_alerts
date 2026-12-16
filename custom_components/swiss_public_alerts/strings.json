@@ -7,13 +7,15 @@
         "data": {
           "data_sources": "Data sources",
           "places": "More places (zones)",
+          "nearby_km": "Alerts nearby as well",
           "plz": "Postal code (for natural hazard levels)",
           "language": "Language",
           "minimum_severity": "Minimum severity",
           "update_interval": "Update interval"
         },
         "data_description": {
-          "places": "Home is always watched. Every zone chosen here, for example work, a holiday home or your parents' place, gets its own sensor and its own event entity. Zones are created under Settings → Areas, labels & zones."
+          "places": "Home is always watched. Every zone chosen here, for example work, a holiday home or your parents' place, gets its own sensor and its own event entity. Zones are created under Settings → Areas, labels & zones.",
+          "nearby_km": "0: off. Otherwise the event entities also report alerts whose area ends within this distance of a watched place. The \"affected\" sensors stay as they are."
         }
       }
     },
@@ -34,13 +36,15 @@
         "data": {
           "data_sources": "Data sources",
           "places": "More places (zones)",
+          "nearby_km": "Alerts nearby as well",
           "plz": "Postal code (for natural hazard levels)",
           "language": "Language",
           "minimum_severity": "Minimum severity",
           "update_interval": "Update interval"
         },
         "data_description": {
-          "places": "Home is always watched. Every zone chosen here, for example work, a holiday home or your parents' place, gets its own sensor and its own event entity. Zones are created under Settings → Areas, labels & zones."
+          "places": "Home is always watched. Every zone chosen here, for example work, a holiday home or your parents' place, gets its own sensor and its own event entity. Zones are created under Settings → Areas, labels & zones.",
+          "nearby_km": "0: off. Otherwise the event entities also report alerts whose area ends within this distance of a watched place. The \"affected\" sensors stay as they are."
         }
       }
     },

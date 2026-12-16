@@ -33,6 +33,7 @@ CONF_UPDATE_INTERVAL = "update_interval"
 CONF_DATA_SOURCES = "data_sources"
 CONF_PLZ = "plz"
 CONF_PLACES = "places"
+CONF_NEARBY_KM = "nearby_km"
 CONF_LEVEL = "level"  # option of the danger level trigger
 
 SOURCE_ALERTSWISS = "alertswiss"
@@ -86,6 +87,10 @@ EVENT_TYPES = [EVENT_ISSUED, EVENT_ESCALATED, EVENT_UPDATED, EVENT_ALL_CLEAR, EV
 DEFAULT_UPDATE_INTERVAL = 120
 MIN_UPDATE_INTERVAL = 60
 MAX_UPDATE_INTERVAL = 3600
+
+# Alerts that end within this distance of a place are announced too; 0: off.
+DEFAULT_NEARBY_KM = 0
+MAX_NEARBY_KM = 50
 
 DEFAULT_TIMEOUT = 20
 

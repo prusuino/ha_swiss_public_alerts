@@ -7,13 +7,15 @@
         "data": {
           "data_sources": "Datenquellen",
           "places": "Weitere Orte (Zonen)",
+          "nearby_km": "Auch Meldungen in der Nähe",
           "plz": "Postleitzahl (für Naturgefahren-Stufen)",
           "language": "Sprache",
           "minimum_severity": "Minimaler Schweregrad",
           "update_interval": "Aktualisierungsintervall"
         },
         "data_description": {
-          "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt."
+          "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt.",
+          "nearby_km": "0: aus. Sonst melden die Ereignis-Entitäten auch Meldungen, deren Gebiet höchstens so weit von einem überwachten Ort entfernt endet. Die Sensoren «betroffen» bleiben davon unberührt."
         }
       }
     },
@@ -34,13 +36,15 @@
         "data": {
           "data_sources": "Datenquellen",
           "places": "Weitere Orte (Zonen)",
+          "nearby_km": "Auch Meldungen in der Nähe",
           "plz": "Postleitzahl (für Naturgefahren-Stufen)",
           "language": "Sprache",
           "minimum_severity": "Minimaler Schweregrad",
           "update_interval": "Aktualisierungsintervall"
         },
         "data_description": {
-          "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt."
+          "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt.",
+          "nearby_km": "0: aus. Sonst melden die Ereignis-Entitäten auch Meldungen, deren Gebiet höchstens so weit von einem überwachten Ort entfernt endet. Die Sensoren «betroffen» bleiben davon unberührt."
         }
       }
     },

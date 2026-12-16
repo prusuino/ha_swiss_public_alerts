@@ -7,13 +7,15 @@
         "data": {
           "data_sources": "Sources de données",
           "places": "Autres lieux (zones)",
+          "nearby_km": "Aussi les alertes à proximité",
           "plz": "Code postal (pour les degrés de danger naturel)",
           "language": "Langue",
           "minimum_severity": "Gravité minimale",
           "update_interval": "Intervalle de mise à jour"
         },
         "data_description": {
-          "places": "Le domicile est toujours surveillé. Chaque zone choisie ici, par exemple le travail, une maison de vacances ou le domicile des parents, reçoit son propre capteur et sa propre entité d'événement. Les zones se créent sous Paramètres → Pièces, étiquettes et zones."
+          "places": "Le domicile est toujours surveillé. Chaque zone choisie ici, par exemple le travail, une maison de vacances ou le domicile des parents, reçoit son propre capteur et sa propre entité d'événement. Les zones se créent sous Paramètres → Pièces, étiquettes et zones.",
+          "nearby_km": "0 : désactivé. Sinon, les entités d'événement signalent aussi les alertes dont la zone s'arrête à cette distance au plus d'un lieu surveillé. Les capteurs « concerné » ne changent pas."
         }
       }
     },
@@ -34,13 +36,15 @@
         "data": {
           "data_sources": "Sources de données",
           "places": "Autres lieux (zones)",
+          "nearby_km": "Aussi les alertes à proximité",
           "plz": "Code postal (pour les degrés de danger naturel)",
           "language": "Langue",
           "minimum_severity": "Gravité minimale",
           "update_interval": "Intervalle de mise à jour"
         },
         "data_description": {
-          "places": "Le domicile est toujours surveillé. Chaque zone choisie ici, par exemple le travail, une maison de vacances ou le domicile des parents, reçoit son propre capteur et sa propre entité d'événement. Les zones se créent sous Paramètres → Pièces, étiquettes et zones."
+          "places": "Le domicile est toujours surveillé. Chaque zone choisie ici, par exemple le travail, une maison de vacances ou le domicile des parents, reçoit son propre capteur et sa propre entité d'événement. Les zones se créent sous Paramètres → Pièces, étiquettes et zones.",
+          "nearby_km": "0 : désactivé. Sinon, les entités d'événement signalent aussi les alertes dont la zone s'arrête à cette distance au plus d'un lieu surveillé. Les capteurs « concerné » ne changent pas."
         }
       }
     },

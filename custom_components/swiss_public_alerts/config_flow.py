@@ -29,6 +29,7 @@ from .const import (
     CONF_DATA_SOURCES,
     CONF_LANGUAGE,
     CONF_MINIMUM_SEVERITY,
+    CONF_NEARBY_KM,
     CONF_PLACES,
     CONF_PLZ,
     CONF_UPDATE_INTERVAL,
@@ -36,9 +37,11 @@ from .const import (
     DEFAULT_DATA_SOURCES,
     DEFAULT_LANGUAGE,
     DEFAULT_MINIMUM_SEVERITY,
+    DEFAULT_NEARBY_KM,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     LANGUAGES,
+    MAX_NEARBY_KM,
     MAX_UPDATE_INTERVAL,
     MIN_UPDATE_INTERVAL,
     SEVERITIES,
@@ -64,6 +67,17 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             ),
             vol.Optional(CONF_PLACES, default=defaults.get(CONF_PLACES, [])): EntitySelector(
                 EntitySelectorConfig(domain="zone", multiple=True, exclude_entities=["zone.home"])
+            ),
+            vol.Required(
+                CONF_NEARBY_KM, default=defaults.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM)
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=0,
+                    max=MAX_NEARBY_KM,
+                    step=1,
+                    mode=NumberSelectorMode.BOX,
+                    unit_of_measurement="km",
+                )
             ),
             vol.Optional(CONF_PLZ, default=defaults.get(CONF_PLZ, "")): TextSelector(),
             vol.Required(
@@ -149,6 +163,7 @@ class SwissPublicAlertsConfigFlow(ConfigFlow, domain=DOMAIN):
             errors = await _validate(self.hass, user_input)
             if not errors:
                 user_input[CONF_UPDATE_INTERVAL] = int(user_input[CONF_UPDATE_INTERVAL])
+                user_input[CONF_NEARBY_KM] = int(user_input.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM))
                 user_input[CONF_PLZ] = str(user_input.get(CONF_PLZ) or "").strip()
                 return self.async_create_entry(title="Swiss Public Alerts", data=user_input)
 
@@ -171,6 +186,7 @@ class SwissPublicAlertsOptionsFlow(OptionsFlow):
             errors = await _validate(self.hass, user_input)
             if not errors:
                 user_input[CONF_UPDATE_INTERVAL] = int(user_input[CONF_UPDATE_INTERVAL])
+                user_input[CONF_NEARBY_KM] = int(user_input.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM))
                 user_input[CONF_PLZ] = str(user_input.get(CONF_PLZ) or "").strip()
                 return self.async_create_entry(title="", data=user_input)
 

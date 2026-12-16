@@ -10,6 +10,11 @@ What was seen is stored, so a restart neither repeats an alert that was
 already announced nor swallows one published in the meantime. A failed
 refresh is skipped for the same reason: the comparison is always with the
 last answer of the feed, however long ago that was.
+
+With a distance set in the options, an alert whose area ends within it is
+followed like one that covers the place. Its events say so (`affected` is
+false, `area_distance_km` tells how far), and when its area is extended over
+the place that counts as an escalation.
 """
 
 from __future__ import annotations
@@ -101,16 +106,17 @@ def _by_key(alerts: list[Alert]) -> dict[str, Alert]:
     }
 
 
-def _remember(alert: Alert, clear: bool = False) -> dict[str, Any]:
+def _remember(alert: Alert, affected: bool, clear: bool = False) -> dict[str, Any]:
     return {
         "identifier": alert.identifier,
         "severity": alert.severity,
         "title": alert.title,
+        "affected": affected,
         "clear": clear,
     }
 
 
-def _details(alert: Alert, previous: dict[str, Any] | None) -> dict[str, Any]:
+def _details(alert: Alert, previous: dict[str, Any] | None, distance: float | None) -> dict[str, Any]:
     return {
         "identifier": alert.identifier,
         "title": alert.title,
@@ -119,6 +125,9 @@ def _details(alert: Alert, previous: dict[str, Any] | None) -> dict[str, Any]:
         "contact": alert.contact,
         "severity": alert.severity,
         "previous_severity": previous["severity"] if previous else None,
+        "affected": distance == 0,
+        # never rounded down to 0: that means "inside"
+        "area_distance_km": max(round(distance, 1), 0.1) if distance else distance,
         "hazard": alert.event,
         "publisher": alert.publisher,
         "published": alert.published.isoformat() if alert.published else None,
@@ -131,14 +140,20 @@ def _details(alert: Alert, previous: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def compare(
-    known: dict[str, dict[str, Any]], active: list[Alert], clears: list[Alert], clears_here: set[str]
+    known: dict[str, dict[str, Any]],
+    active: list[Alert],
+    clears: list[Alert],
+    clears_here: set[str],
+    distances: dict[str, float | None],
 ) -> tuple[list[tuple[str, dict[str, Any]]], dict[str, dict[str, Any]]]:
     """What changed for one place since `known`: the events, and the new state.
 
-    `active` are the alerts that cover the place. `clears` are all the
+    `active` are the alerts that cover the place or end near enough to it,
+    `distances` how far the area of each alert is (0: the place is inside),
+    by full id. `clears` are all the
     all-clear messages in the feed: one for an alert known here counts
     whatever its area says. Of the others only those in `clears_here` (full
-    ids of the ones covering the place) matter.
+    ids of the ones covering the place, or near enough) matter.
     """
     events: list[tuple[str, dict[str, Any]]] = []
     now: dict[str, dict[str, Any]] = {}
@@ -146,15 +161,18 @@ def compare(
 
     for key, alert in active_by_key.items():
         before = known.get(key)
-        now[key] = _remember(alert)
+        distance = distances[alert.identifier]
+        now[key] = _remember(alert, distance == 0)
         if before is None or before["clear"]:
-            events.append((EVENT_ISSUED, _details(alert, None)))
+            events.append((EVENT_ISSUED, _details(alert, None, distance)))
             continue
+        # stored before 1.12.0: only alerts covering the place were known
+        reached = distance == 0 and not before.get("affected", True)
         old, new = SEVERITY_RANK.get(before["severity"], 0), SEVERITY_RANK.get(alert.severity, 0)
-        if old and new > old:
-            events.append((EVENT_ESCALATED, _details(alert, before)))
+        if reached or (old and new > old):
+            events.append((EVENT_ESCALATED, _details(alert, before, distance)))
         elif before["identifier"] != alert.identifier or before["severity"] != alert.severity:
-            events.append((EVENT_UPDATED, _details(alert, before)))
+            events.append((EVENT_UPDATED, _details(alert, before, distance)))
 
     for key, alert in clear_by_key.items():
         if key in now:
@@ -162,13 +180,15 @@ def compare(
         before = known.get(key)
         if before is None and alert.identifier not in clears_here:
             continue
-        now[key] = _remember(alert, clear=True)
+        distance = distances[alert.identifier]
+        now[key] = _remember(alert, distance == 0, clear=True)
         if before is None or not before["clear"]:
-            events.append((EVENT_ALL_CLEAR, _details(alert, before)))
+            events.append((EVENT_ALL_CLEAR, _details(alert, before, distance)))
 
     for key, before in known.items():
         if key not in now and not before["clear"]:
-            events.append((EVENT_ENDED, {k: before[k] for k in ("identifier", "title", "severity")}))
+            details = {k: before[k] for k in ("identifier", "title", "severity")}
+            events.append((EVENT_ENDED, {**details, "affected": before.get("affected", True)}))
     return events, now
 
 
@@ -184,14 +204,14 @@ class AlertTracker:
         self.places = places
         self._store: Store[dict[str, Any]] = async_store(hass, entry.entry_id)
         self._known: dict[str, dict[str, dict[str, Any]]] = {}
-        self._filter: str | None = None
+        self._filter: tuple[str, int] | None = None
         self._listeners: dict[str, Callable[[str, dict[str, Any]], None]] = {}
 
     async def async_load(self) -> None:
         """Read what was known before the restart or reload."""
         if stored := await self._store.async_load():
             self._known = stored["places"]
-            self._filter = stored["minimum_severity"]
+            self._filter = (stored["minimum_severity"], stored.get("nearby_km", 0))
 
     @callback
     def async_listen(self, place: Place, listener: Callable[[str, dict[str, Any]], None]) -> Callable[[], None]:
@@ -229,10 +249,10 @@ class AlertTracker:
         coordinator = self._coordinator
         if not coordinator.last_update_success or coordinator.data is None:
             return
-        # With another minimum severity alerts come and go although nothing
-        # happened out there: take over the new state without events.
-        minimum = coordinator.minimum_severity
-        silent = self._filter != minimum
+        # With another minimum severity or distance alerts come and go although
+        # nothing happened out there: take over the new state without events.
+        minimum, nearby = chosen = (coordinator.minimum_severity, coordinator.nearby_km)
+        silent = self._filter != chosen
         known_before = self._known
         after: dict[str, dict[str, dict[str, Any]]] = {}
         clears = [a for a in coordinator.data.alerts if a.all_clear]
@@ -242,18 +262,20 @@ class AlertTracker:
                 if place.key in known_before:
                     after[place.key] = known_before[place.key]
                 continue
-            active = coordinator.alerts_at(*position)
-            here = {a.identifier for a in clears if coordinator.passes(a) and a.covers(*position)}
-            events, after[place.key] = compare(known_before.get(place.key, {}), active, clears, here)
+            distances = {a.identifier: a.area_distance_km(*position) for a in coordinator.data.alerts}
+            near = {i for i, km in distances.items() if km is not None and km <= nearby}
+            active = [a for a in coordinator.relevant_alerts() if a.identifier in near]
+            here = {a.identifier for a in clears if coordinator.passes(a) and a.identifier in near}
+            events, after[place.key] = compare(known_before.get(place.key, {}), active, clears, here, distances)
             if silent or place.key not in known_before:
                 continue  # a new place starts with what is there
             if (listener := self._listeners.get(place.key)) is not None:
                 for event_type, details in events:
                     listener(event_type, details)
         if after != known_before or silent:
-            self._known, self._filter = after, minimum
+            self._known, self._filter = after, chosen
             self._hass.async_create_task(
-                self._store.async_save({"minimum_severity": minimum, "places": after}),
+                self._store.async_save({"minimum_severity": minimum, "nearby_km": nearby, "places": after}),
                 f"{DOMAIN} save known alerts",
             )
 

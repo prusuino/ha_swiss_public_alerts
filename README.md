@@ -65,6 +65,17 @@ The *home location affected* sensor answers "is there an alert right now?". It s
 
 Under **Configure → More places (zones)** you choose any of your Home Assistant zones, for example work, a holiday home or your parents' place. Each gets its own *affected* sensor and its own event entity, with the same exact area check as your home. Create zones under **Settings → Areas, labels & zones**; only the centre of the zone counts, not its radius. A zone that is removed from the list takes its entities with it; one that was deleted in Home Assistant raises a notice under **Settings → Repairs**.
 
+## Alerts nearby
+
+An alert often ends at a municipal or cantonal border a short way from your door. Under **Configure → Alerts nearby as well** you set a distance from 1 to 50 km; the default is 0, off. The event entities of your home and of your zones then also report alerts whose area ends within that distance:
+
+- `affected` tells whether the place itself lies inside the area, and `area_distance_km` how far away the area ends (0 inside of it). The distance is measured to the edge of the area, not to its centre.
+- When an alert nearby is extended over the place, that arrives as `escalated`.
+- The *affected* sensors, the number of alerts for the home location and the triggers and conditions built on them keep to the exact area.
+- The minimum severity applies here too. Changing the distance announces nothing; the alerts already active are taken as known.
+
+The blueprint *notify on every alert for a place* writes the distance into the title. If you imported it before version 1.12.0, import it again to get that.
+
 ## Natural hazard danger levels (optional)
 
 When the **"Natural hazard danger levels"** data source is enabled, the integration additionally polls the Natural Hazards Portal of the Confederation and matches its official warning regions against a Swiss postal code you choose:
@@ -298,7 +309,7 @@ The integration is listed in the Marketplace default catalog (formerly the HACS 
 
 1. Go to **Settings → Devices & Services → Add Integration**.
 2. Search for **"Swiss Public Alerts"**.
-3. Select the **data sources** (Alertswiss alerts and/or natural hazard danger levels), and for the danger levels enter your **Swiss postal code**. Optionally pick **more places**: zones that are watched like your home.
+3. Select the **data sources** (Alertswiss alerts and/or natural hazard danger levels), and for the danger levels enter your **Swiss postal code**. Optionally pick **more places**: zones that are watched like your home, and a distance for **alerts nearby**.
 4. Choose the feed language, the minimum severity to track (information / warning / alarm), and the update interval (120 seconds by default; installations from before 1.11.0 keep theirs, often 600).
 5. Done — the entities and the map markers appear automatically. For a dashboard, see [Bundled cards & dashboard](https://github.com/prusuino/ha_swiss_public_alerts#bundled-cards--dashboard).
 

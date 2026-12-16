@@ -134,6 +134,25 @@ def _point_in_polygon(lat: float, lon: float, polygon: tuple[tuple[float, float]
     return inside
 
 
+def _km_to_ring(lat: float, lon: float, ring: tuple[tuple[float, float], ...]) -> float:
+    """Distance from a point to the nearest edge of an outline.
+
+    On a plane laid through the point: exact enough over the distances asked
+    for here (metres over tens of kilometres).
+    """
+    north = EARTH_RADIUS_KM * math.pi / 180
+    east = north * math.cos(math.radians(lat))
+    points = [((p_lon - lon) * east, (p_lat - lat) * north) for p_lat, p_lon in ring]
+    nearest = math.inf
+    for index, (bx, by) in enumerate(points):
+        ax, ay = points[index - 1]
+        dx, dy = bx - ax, by - ay
+        length = dx * dx + dy * dy
+        along = min(1.0, max(0.0, -(ax * dx + ay * dy) / length)) if length else 0.0
+        nearest = min(nearest, math.hypot(ax + along * dx, ay + along * dy))
+    return nearest
+
+
 @dataclass(frozen=True)
 class Alert:
     """One active Alertswiss alert."""
@@ -177,6 +196,17 @@ class Alert:
             if not any(_point_in_polygon(lat, lon, hole) for hole in holes):
                 return True
         return any(haversine_km(lat, lon, c_lat, c_lon) <= radius for c_lat, c_lon, radius in self.circles)
+
+    def area_distance_km(self, lat: float, lon: float) -> float | None:
+        """Distance from the given location to the edge of the nearest
+        affected area: 0 inside of it, None for an alert without an area."""
+        if self.covers(lat, lon):
+            return 0.0
+        rings = [ring for ring in self.polygons if len(ring) >= 3]
+        rings += [hole for holes in self.holes for hole in holes if len(hole) >= 3]
+        distances = [_km_to_ring(lat, lon, ring) for ring in rings]
+        distances += [haversine_km(lat, lon, c_lat, c_lon) - radius for c_lat, c_lon, radius in self.circles]
+        return min(distances, default=None)
 
     def distance_km(self, lat: float, lon: float) -> float | None:
         """Distance from the given location to the alert area centroid."""
