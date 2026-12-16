@@ -6,6 +6,12 @@
         "state": {
           "on": "mdi:home-alert"
         }
+      },
+      "place_affected": {
+        "default": "mdi:map-marker-outline",
+        "state": {
+          "on": "mdi:map-marker-alert"
+        }
       }
     },
     "geo_location": {
@@ -62,6 +68,32 @@
       "highest_hazard": {
         "default": "mdi:alert-octagram"
       }
+    },
+    "event": {
+      "home_alert": {
+        "default": "mdi:bullhorn",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "escalated": "mdi:bullhorn-variant",
+              "all_clear": "mdi:check-decagram",
+              "ended": "mdi:check"
+            }
+          }
+        }
+      },
+      "place_alert": {
+        "default": "mdi:bullhorn",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "escalated": "mdi:bullhorn-variant",
+              "all_clear": "mdi:check-decagram",
+              "ended": "mdi:check"
+            }
+          }
+        }
+      }
     }
   },
   "triggers": {
@@ -73,6 +105,9 @@
     },
     "alert_count_increased": {
       "trigger": "mdi:alert-plus"
+    },
+    "hazard_level_reached": {
+      "trigger": "mdi:alert-octagram"
     }
   },
   "conditions": {

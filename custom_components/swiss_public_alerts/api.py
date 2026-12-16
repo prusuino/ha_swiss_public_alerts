@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import logging
 import math
 import re
 from dataclasses import dataclass, field
@@ -17,6 +18,8 @@ from .const import (
     FEED_URL_TEMPLATE,
     SEVERITY_UNKNOWN,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"[ \t\r\f\v ]+")
@@ -39,6 +42,16 @@ def detect_canton(publisher: str | None) -> str | None:
         if pattern.search(text):
             return code
     return None
+
+
+def alert_key(identifier: str) -> str:
+    """The part of an alert's id that stays the same when it is revised.
+
+    Alertswiss counts the revisions at the end: "POA-1230374063-4" replaces
+    "POA-1230374063-3". An id of another shape is its own key.
+    """
+    match = re.fullmatch(r"(POA-\d+)-\d+", identifier)
+    return match.group(1) if match else identifier
 
 
 class AlertswissApiError(Exception):
@@ -204,6 +217,7 @@ class AlertswissClient:
     def __init__(self, session: ClientSession, language: str) -> None:
         self._session = session
         self.language = language
+        self._unreadable: set[str] = set()
 
     async def async_fetch(self) -> FeedData:
         """Fetch and parse the current feed."""
@@ -225,7 +239,15 @@ class AlertswissClient:
 
         alerts = []
         for item in raw["alerts"]:
-            alert = self._parse_alert(item)
+            try:
+                alert = self._parse_alert(item)
+            except (AttributeError, TypeError, ValueError) as err:
+                # One malformed entry must not hide the others.
+                identifier = str(item.get("identifier"))
+                if identifier not in self._unreadable:
+                    self._unreadable.add(identifier)
+                    _LOGGER.warning("Alertswiss alert %s could not be read: %r", identifier, err)
+                continue
             if alert is not None:
                 alerts.append(alert)
         return FeedData(alerts=tuple(alerts), heartbeat_age_seconds=heartbeat)

@@ -6,6 +6,11 @@ blueprint:
     the behaviour instructions, as published by the authorities.
 
 
+    For new automations use the blueprint "notify on every alert for a place"
+    of the same integration: it also announces a second alert, an escalation
+    and the all-clear, and repeats nothing after an outage.
+
+
     Add your own steps in the action field, for example a text-to-speech
     announcement or lights; the text is available there as `{{ message }}`.
   domain: automation

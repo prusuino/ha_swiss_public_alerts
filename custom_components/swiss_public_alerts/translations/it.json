@@ -6,10 +6,14 @@
         "description": "Allerte ufficiali di Alertswiss (Ufficio federale della protezione della popolazione) e gradi di pericolo naturale del Portale dei pericoli naturali della Confederazione. L'integrazione determina se la tua abitazione è interessata in base ai poligoni delle zone di allerta e alla posizione della tua casa in Home Assistant; i gradi di pericolo utilizzano il codice postale inserito qui sotto.",
         "data": {
           "data_sources": "Fonti di dati",
+          "places": "Altri luoghi (zone)",
           "plz": "Codice postale (per i gradi di pericolo naturale)",
           "language": "Lingua",
           "minimum_severity": "Gravità minima",
           "update_interval": "Intervallo di aggiornamento"
+        },
+        "data_description": {
+          "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone."
         }
       }
     },
@@ -29,10 +33,14 @@
         "title": "Opzioni Swiss Public Alerts",
         "data": {
           "data_sources": "Fonti di dati",
+          "places": "Altri luoghi (zone)",
           "plz": "Codice postale (per i gradi di pericolo naturale)",
           "language": "Lingua",
           "minimum_severity": "Gravità minima",
           "update_interval": "Intervallo di aggiornamento"
+        },
+        "data_description": {
+          "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone."
         }
       }
     },
@@ -124,13 +132,52 @@
           "on": "Interessata",
           "off": "Non interessata"
         }
+      },
+      "place_affected": {
+        "name": "{place} interessato",
+        "state": {
+          "on": "Interessato",
+          "off": "Non interessato"
+        }
+      }
+    },
+    "event": {
+      "home_alert": {
+        "name": "Allerta per il domicilio",
+        "state_attributes": {
+          "event_type": {
+            "name": "Evento",
+            "state": {
+              "issued": "Nuova allerta",
+              "escalated": "Aggravata",
+              "updated": "Aggiornata",
+              "all_clear": "Cessato allarme",
+              "ended": "Non più pubblicata"
+            }
+          }
+        }
+      },
+      "place_alert": {
+        "name": "Allerta per {place}",
+        "state_attributes": {
+          "event_type": {
+            "name": "Evento",
+            "state": {
+              "issued": "Nuova allerta",
+              "escalated": "Aggravata",
+              "updated": "Aggiornata",
+              "all_clear": "Cessato allarme",
+              "ended": "Non più pubblicata"
+            }
+          }
+        }
       }
     }
   },
   "triggers": {
     "home_alert_started": {
       "name": "Allerta per il domicilio iniziata",
-      "description": "Si attiva quando un'allerta Alertswiss inizia a riguardare la posizione di casa di Home Assistant.",
+      "description": "Si attiva quando un'allerta Alertswiss inizia a riguardare il luogo del sensore scelto (il domicilio o una zona), anche se lì è già attiva un'altra allerta.",
       "fields": {
         "behavior": {
           "name": "Attiva quando"
@@ -142,7 +189,7 @@
     },
     "home_alert_cleared": {
       "name": "Allerta per il domicilio terminata",
-      "description": "Si attiva quando nessuna allerta Alertswiss riguarda più il domicilio.",
+      "description": "Si attiva quando nessuna allerta Alertswiss riguarda più il luogo del sensore scelto.",
       "fields": {
         "behavior": {
           "name": "Attiva quando"
@@ -156,6 +203,22 @@
       "name": "Numero di allerte aumentato",
       "description": "Si attiva quando un sensore contatore aumenta: è stata pubblicata una nuova allerta (tutta la Svizzera o il domicilio, a seconda del sensore).",
       "fields": {
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "hazard_level_reached": {
+      "name": "Grado di pericolo raggiunto",
+      "description": "Si attiva quando un grado di pericolo naturale sale al grado scelto o oltre, per esempio il grado 4 per gli incendi boschivi.",
+      "fields": {
+        "level": {
+          "name": "Grado",
+          "description": "1 = debole, 2 = moderato, 3 = marcato, 4 = forte, 5 = molto forte."
+        },
         "behavior": {
           "name": "Attiva quando"
         },
@@ -199,6 +262,10 @@
     "plz_unknown": {
       "title": "Swiss Public Alerts: codice postale {plz} sconosciuto",
       "description": "Il codice postale {plz} non è nei dati delle località del portale dei pericoli naturali, quindi i sensori dei pericoli naturali non sono disponibili. Controlla il codice postale nel dialogo «Configura» della voce; è atteso un NPA svizzero a quattro cifre. Questo avviso scompare appena la voce si carica con un codice postale noto."
+    },
+    "zone_missing": {
+      "title": "Swiss Public Alerts: manca una zona",
+      "description": "Queste zone sono state scelte come altri luoghi, ma non esistono più: {zones}. Per loro non viene seguita alcuna allerta. Ricrea la zona oppure rimuovila nella configurazione della voce, poi ricarica la voce."
     }
   },
   "exceptions": {

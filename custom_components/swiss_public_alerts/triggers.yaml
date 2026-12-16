@@ -30,3 +30,19 @@ alert_count_increased:
     entity:
       - integration: swiss_public_alerts
         domain: sensor
+
+hazard_level_reached:
+  fields:
+    level:
+      required: true
+      default: 4
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: box
+    <<: *trigger_common_fields
+  target:
+    entity:
+      - integration: swiss_public_alerts
+        domain: sensor

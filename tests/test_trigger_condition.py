@@ -38,7 +38,7 @@ async def _check(hass: HomeAssistant, calls: list) -> bool:
 
 
 async def test_platforms_offer_their_triggers_and_conditions(hass: HomeAssistant) -> None:
-    assert set(await trigger.async_get_triggers(hass)) == {"home_alert_started", "home_alert_cleared", "alert_count_increased"}
+    assert set(await trigger.async_get_triggers(hass)) == {"home_alert_started", "home_alert_cleared", "alert_count_increased", "hazard_level_reached"}
     assert set(await condition.async_get_conditions(hass)) == {"home_is_affected", "home_is_not_affected"}
 
 

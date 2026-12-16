@@ -125,6 +125,11 @@ async def async_setup_entry(
         # last_update_success. The in-place update below then writes state
         # for every surviving marker, which is what publishes the
         # availability change (see AlertGeolocationEvent.available).
+        nonlocal cleaned
+        if not cleaned and coordinator.data is not None:
+            # The feed was down during the setup; this is its first answer.
+            cleaned = True
+            async_remove_stale_markers(hass, entry, coordinator)
         current = current_alerts(coordinator)
         new_entities = []
         for identifier, alert in current.items():
@@ -140,6 +145,7 @@ async def async_setup_entry(
         if new_entities:
             async_add_entities(new_entities)
 
+    cleaned = coordinator.data is not None
     async_remove_stale_markers(hass, entry, coordinator)
     entry.async_on_unload(coordinator.async_add_listener(_sync))
     _sync()

@@ -12,7 +12,7 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.swiss_public_alerts.api import AlertswissApiError
-from custom_components.swiss_public_alerts.const import DOMAIN, HAZARD_TYPES
+from custom_components.swiss_public_alerts.const import DOMAIN, EVENT_TYPES, HAZARD_TYPES
 from custom_components.swiss_public_alerts.hazards import HazardsApiError
 
 from .common import DATA, HOME, Feeds, entity_id, feed, item, refresh, setup
@@ -26,6 +26,7 @@ ALERTSWISS_IDS = {
     "home_alerts": "sensor.alertswiss_alerts_for_home_location",
     "heartbeat_age": "sensor.alertswiss_feed_heartbeat_age",
     "home_affected": "binary_sensor.alertswiss_home_location_affected",
+    "home_alert": "event.alertswiss_alert_for_the_home_location",
 }
 HAZARD_IDS = {
     "hazard_wind": "sensor.naturgefahrenportal_wind_danger_level",
@@ -105,13 +106,17 @@ async def test_an_existing_heartbeat_age_stays_enabled(hass: HomeAssistant, feed
 def test_every_entity_has_its_icon_in_icons_json() -> None:
     icons = _json("icons.json")["entity"]
     names = _json("strings.json")["entity"]
-    sensors = (set(ALERTSWISS_IDS) - {"home_affected"}) | set(HAZARD_IDS)
+    sensors = (set(ALERTSWISS_IDS) - {"home_affected", "home_alert"}) | set(HAZARD_IDS)
     assert set(icons["sensor"]) == set(names["sensor"]) == sensors
-    assert icons["binary_sensor"] == {"home_affected": {"default": "mdi:home-outline", "state": {"on": "mdi:home-alert"}}}
+    assert icons["binary_sensor"]["home_affected"] == {"default": "mdi:home-outline", "state": {"on": "mdi:home-alert"}}
+    assert set(icons["binary_sensor"]) == set(names["binary_sensor"]) == {"home_affected", "place_affected"}
+    assert set(icons["event"]) == set(names["event"]) == {"home_alert", "place_alert"}
+    for event in names["event"].values():
+        assert set(event["state_attributes"]["event_type"]["state"]) == set(EVENT_TYPES)
     assert icons["geo_location"] == {"alert": {"default": "mdi:alert"}}
     assert icons["sensor"]["hazard_slippery_roads"]["default"] == "mdi:snowflake-alert"
     # no icon is set in the code any more
-    for module in ("sensor.py", "binary_sensor.py", "geo_location.py", "const.py"):
+    for module in ("sensor.py", "binary_sensor.py", "event.py", "geo_location.py", "const.py"):
         assert "mdi:" not in (COMPONENT / module).read_text(encoding="utf-8"), module
 
 

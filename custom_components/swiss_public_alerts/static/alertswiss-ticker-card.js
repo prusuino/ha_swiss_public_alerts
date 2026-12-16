@@ -151,7 +151,8 @@ function awFilter(alerts, config) {
   }
   if (config.min_severity) {
     const min = ALERTSWISS_SEVERITY_RANK[config.min_severity] || 0;
-    list = list.filter((a) => (ALERTSWISS_SEVERITY_RANK[a.severity] || 0) >= min);
+    // an alert of a severity unknown here is shown rather than hidden
+    list = list.filter((a) => !ALERTSWISS_SEVERITY_RANK[a.severity] || ALERTSWISS_SEVERITY_RANK[a.severity] >= min);
   }
   return list;
 }

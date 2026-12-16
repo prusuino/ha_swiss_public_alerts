@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.11.0 — 2026-12-16
+
+No alert goes unnoticed any more, and not only for your home.
+
+- **New: an event for every single alert.** The event entity *Alert for the home location* reports when an alert is issued, escalated (information → warning → alarm), updated, ended with an all-clear or no longer listed, each with the text of that very alert. Until now a second alert stayed silent while a first one was active, and so did an escalation. What was announced is stored: a restart or an outage of the feed repeats nothing and loses nothing.
+- **New: the official all-clear**, with the authority's own text, as an event.
+- **New: more places.** Choose any Home Assistant zones under *Configure*: work, a holiday home, your parents' place. Each gets its own *affected* sensor and its own event entity.
+- **New trigger: *Danger level reached*** for the natural-hazard levels, for example forest fire danger level 4.
+- **Two new blueprints:** *notify on every alert for a place* and *notify on a natural-hazard danger level*. The older home blueprint keeps working; the new one is the better choice.
+- **Fixed: *Alert for the home location started* ignored a second alert** while the first one was active. If you use this trigger, it now fires for each alert.
+- **Fixed: an alert with an unknown severity was hidden**, even at the lowest setting. It is now always shown, on the cards too.
+- **Fixed: one source held up the other.** When naturgefahren.ch did not answer while Home Assistant started, the Alertswiss alerts did not start either, and the other way round. Each source now starts on its own.
+- **Fixed: one malformed entry in the feed made all alerts unavailable.** It is now skipped and named in the log once.
+- **Changed: new installations refresh every 2 minutes** instead of every 10. Your own setting stays as it is; you can change it under *Configure*.
+- Entity ids and unique ids of the existing entities are unchanged. The card file changed: reload the dashboard once if a card looks old.
+
 ## 1.10.1 — 2026-12-15
 
 - **README rewritten.** Short highlights at the top, the features as chapters of their own before the installation, then automations and troubleshooting. All links are full links, so they also work where the README is shown outside GitHub.

@@ -6,10 +6,14 @@
         "description": "Offizielle Behördenmeldungen von Alertswiss (Bundesamt für Bevölkerungsschutz) und Naturgefahren-Gefahrenstufen des Naturgefahrenportals des Bundes. Ob dein Zuhause betroffen ist, wird aus den Gebiets-Polygonen der Meldungen und deinem Home-Assistant-Standort ermittelt; die Gefahrenstufen nutzen die unten eingegebene Postleitzahl.",
         "data": {
           "data_sources": "Datenquellen",
+          "places": "Weitere Orte (Zonen)",
           "plz": "Postleitzahl (für Naturgefahren-Stufen)",
           "language": "Sprache",
           "minimum_severity": "Minimaler Schweregrad",
           "update_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt."
         }
       }
     },
@@ -29,10 +33,14 @@
         "title": "Swiss Public Alerts Optionen",
         "data": {
           "data_sources": "Datenquellen",
+          "places": "Weitere Orte (Zonen)",
           "plz": "Postleitzahl (für Naturgefahren-Stufen)",
           "language": "Sprache",
           "minimum_severity": "Minimaler Schweregrad",
           "update_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt."
         }
       }
     },
@@ -124,13 +132,52 @@
           "on": "Betroffen",
           "off": "Nicht betroffen"
         }
+      },
+      "place_affected": {
+        "name": "{place} betroffen",
+        "state": {
+          "on": "Betroffen",
+          "off": "Nicht betroffen"
+        }
+      }
+    },
+    "event": {
+      "home_alert": {
+        "name": "Meldung für Zuhause",
+        "state_attributes": {
+          "event_type": {
+            "name": "Ereignis",
+            "state": {
+              "issued": "Neue Meldung",
+              "escalated": "Verschärft",
+              "updated": "Aktualisiert",
+              "all_clear": "Entwarnung",
+              "ended": "Nicht mehr aufgeführt"
+            }
+          }
+        }
+      },
+      "place_alert": {
+        "name": "Meldung für {place}",
+        "state_attributes": {
+          "event_type": {
+            "name": "Ereignis",
+            "state": {
+              "issued": "Neue Meldung",
+              "escalated": "Verschärft",
+              "updated": "Aktualisiert",
+              "all_clear": "Entwarnung",
+              "ended": "Nicht mehr aufgeführt"
+            }
+          }
+        }
       }
     }
   },
   "triggers": {
     "home_alert_started": {
       "name": "Meldung für den Wohnort begonnen",
-      "description": "Löst aus, wenn eine Alertswiss-Meldung den Home-Assistant-Standort zu betreffen beginnt.",
+      "description": "Löst aus, wenn eine Alertswiss-Meldung den Ort des gewählten Sensors (Wohnort oder Zone) zu betreffen beginnt, auch wenn dort bereits eine andere Meldung aktiv ist.",
       "fields": {
         "behavior": {
           "name": "Auslösen wenn"
@@ -142,7 +189,7 @@
     },
     "home_alert_cleared": {
       "name": "Meldung für den Wohnort beendet",
-      "description": "Löst aus, wenn keine Alertswiss-Meldung den Standort mehr betrifft.",
+      "description": "Löst aus, wenn keine Alertswiss-Meldung den Ort des gewählten Sensors mehr betrifft.",
       "fields": {
         "behavior": {
           "name": "Auslösen wenn"
@@ -156,6 +203,22 @@
       "name": "Anzahl Meldungen gestiegen",
       "description": "Löst aus, wenn ein Zähler-Sensor steigt: eine neue Meldung wurde veröffentlicht (ganze Schweiz oder Standort, je nach Sensor).",
       "fields": {
+        "behavior": {
+          "name": "Auslösen wenn"
+        },
+        "for": {
+          "name": "Mindestens für"
+        }
+      }
+    },
+    "hazard_level_reached": {
+      "name": "Gefahrenstufe erreicht",
+      "description": "Löst aus, wenn eine Naturgefahren-Stufe auf die gewählte Stufe oder darüber steigt, zum Beispiel Waldbrandgefahr Stufe 4.",
+      "fields": {
+        "level": {
+          "name": "Stufe",
+          "description": "1 = gering, 2 = mässig, 3 = erheblich, 4 = gross, 5 = sehr gross."
+        },
         "behavior": {
           "name": "Auslösen wenn"
         },
@@ -199,6 +262,10 @@
     "plz_unknown": {
       "title": "Swiss Public Alerts: Postleitzahl {plz} unbekannt",
       "description": "Die Postleitzahl {plz} ist nicht im Ortsdatensatz des Naturgefahrenportals, darum sind die Naturgefahren-Sensoren nicht verfügbar. Prüfe die Postleitzahl im Dialog „Konfigurieren“ des Eintrags; erwartet wird eine vierstellige Schweizer PLZ. Dieser Hinweis verschwindet, sobald der Eintrag mit einer bekannten PLZ lädt."
+    },
+    "zone_missing": {
+      "title": "Swiss Public Alerts: eine Zone fehlt",
+      "description": "Diese Zonen wurden als weitere Orte gewählt, existieren aber nicht mehr: {zones}. Für sie werden keine Meldungen verfolgt. Lege die Zone wieder an oder entferne sie im Konfigurieren-Dialog des Eintrags und lade den Eintrag neu."
     }
   },
   "exceptions": {

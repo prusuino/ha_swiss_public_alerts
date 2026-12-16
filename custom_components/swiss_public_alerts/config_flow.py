@@ -8,6 +8,8 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -22,6 +24,7 @@ from .const import (
     CONF_DATA_SOURCES,
     CONF_LANGUAGE,
     CONF_MINIMUM_SEVERITY,
+    CONF_PLACES,
     CONF_PLZ,
     CONF_UPDATE_INTERVAL,
     DATA_SOURCES,
@@ -53,6 +56,9 @@ def _schema(defaults: dict) -> vol.Schema:
                     mode=SelectSelectorMode.LIST,
                     translation_key="data_sources",
                 )
+            ),
+            vol.Optional(CONF_PLACES, default=defaults.get(CONF_PLACES, [])): EntitySelector(
+                EntitySelectorConfig(domain="zone", multiple=True, exclude_entities=["zone.home"])
             ),
             vol.Optional(CONF_PLZ, default=defaults.get(CONF_PLZ, "")): TextSelector(),
             vol.Required(

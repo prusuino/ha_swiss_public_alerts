@@ -1,9 +1,10 @@
 """Triggers for Swiss Public Alerts (Alertswiss).
 
 "Alert for the home location started" and "cleared" on the home-affected
-entity, and "Alert count increased" on the count sensors (active alerts in
-Switzerland, alerts for the home location) for the automation editor's
-trigger list. A target that expands to other entities is narrowed to the
+entity (or that of another watched place), "Alert count increased" on the
+count sensors (active alerts in Switzerland, alerts for the home location)
+and "Danger level reached" on the natural-hazard sensors, for the automation
+editor's trigger list. A target that expands to other entities is narrowed to the
 ones this integration created.
 
 The trigger platform API arrived in Home Assistant 2026.10. On an older
@@ -13,18 +14,29 @@ from __future__ import annotations
 
 from homeassistant.components.binary_sensor import DOMAIN as BINARY_SENSOR_DOMAIN
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import CONF_OPTIONS, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN
+from .api import alert_key
+from .const import CONF_LEVEL, DOMAIN
 
 try:
     from homeassistant.helpers.automation import DomainSpec
-    from homeassistant.helpers.trigger import EntityTriggerBase, Trigger, make_entity_target_state_trigger
+    from homeassistant.helpers.trigger import (
+        ENTITY_STATE_TRIGGER_SCHEMA_WITH_BEHAVIOR,
+        EntityTriggerBase,
+        Trigger,
+        make_entity_target_state_trigger,
+    )
 except ImportError:  # Home Assistant before 2026.10: no trigger platform API
     TRIGGERS: dict = {}
 else:
+    try:
+        import probatio as vol  # what the core's trigger schemas are made of
+    except ImportError:
+        import voluptuous as vol
+
     HOME_DOMAIN_SPECS = {BINARY_SENSOR_DOMAIN: DomainSpec()}
     COUNT_DOMAIN_SPECS = {SENSOR_DOMAIN: DomainSpec()}
 
@@ -56,15 +68,16 @@ else:
         is let through here and judged against the last state seen before
         the gap. The core asks is_valid_state for every state with a value
         and only then is_valid_transition, so the states are remembered
-        there.
+        there. It may ask more than once for the same state (pending
+        durations, the "all" behavior); only another state moves on.
         """
 
         _excluded_from_states = frozenset()
 
         def __init__(self, hass: HomeAssistant, config) -> None:
             super().__init__(hass, config)
-            self._last_state: dict[str, str] = {}
-            self._previous_state: dict[str, str | None] = {}
+            self._last_state: dict[str, State] = {}
+            self._previous_state: dict[str, State | None] = {}
 
         def entity_filter(self, entities: set[str]) -> set[str]:
             # Start from what the entities show now, so that an outage right
@@ -73,28 +86,39 @@ else:
             for entity_id in kept:
                 state = self._hass.states.get(entity_id)
                 if entity_id not in self._last_state and state is not None and state.state not in _GAP:
-                    self._last_state[entity_id] = state.state
+                    self._last_state[entity_id] = state
             return kept
 
         def is_valid_state(self, state: State, report_not_triggered) -> bool:
-            self._previous_state[state.entity_id] = self._last_state.get(state.entity_id)
-            self._last_state[state.entity_id] = state.state
+            last = self._last_state.get(state.entity_id)
+            if state is not last:
+                self._previous_state[state.entity_id] = last
+                self._last_state[state.entity_id] = state
             return super().is_valid_state(state, report_not_triggered)
 
-        def _before_gap(self, to_state: State) -> str | None:
+        def _before(self, from_state: State, to_state: State) -> State | None:
+            """The last state with a value before to_state, if one is known."""
+            if from_state.state not in _GAP:
+                return from_state
             return self._previous_state.get(to_state.entity_id)
 
-    class _HomeAlertStarted(_AcrossGaps, make_entity_target_state_trigger(HOME_DOMAIN_SPECS, STATE_ON)):
-        """The home-affected entity switches to on.
+    def _alert_keys(state: State) -> set[str]:
+        """The alerts an affected entity lists; a revision is the same alert."""
+        return {alert_key(str(a.get("identifier"))) for a in state.attributes.get("alerts") or []}
 
-        After a gap it fires unless the entity was already on before it. With
+    class _HomeAlertStarted(_AcrossGaps, make_entity_target_state_trigger(HOME_DOMAIN_SPECS, STATE_ON)):
+        """An alert begins to cover the place: the entity switches to on, or
+        a further alert joins while it is on.
+
+        After a gap the alerts are compared with those before it. With
         nothing known from before the gap it fires: an alert for the home is
         worth one notification too many rather than one too few."""
 
         def is_valid_transition(self, from_state: State, to_state: State) -> bool:
-            if from_state.state in _GAP:
-                return self._before_gap(to_state) != STATE_ON
-            return super().is_valid_transition(from_state, to_state)
+            before = self._before(from_state, to_state)
+            if before is None or before.state != STATE_ON:
+                return True
+            return bool(_alert_keys(to_state) - _alert_keys(before))
 
     class _HomeAlertCleared(_AcrossGaps, make_entity_target_state_trigger(HOME_DOMAIN_SPECS, STATE_OFF)):
         """The home-affected entity switches to off.
@@ -103,9 +127,8 @@ else:
         known from before is no reason to announce an all-clear."""
 
         def is_valid_transition(self, from_state: State, to_state: State) -> bool:
-            if from_state.state in _GAP:
-                return self._before_gap(to_state) == STATE_ON
-            return super().is_valid_transition(from_state, to_state)
+            before = self._before(from_state, to_state)
+            return before is not None and before.state == STATE_ON
 
     class _AlertCountIncreased(_AcrossGaps, EntityTriggerBase):
         """A count sensor goes up: at least one new alert was published.
@@ -119,18 +142,52 @@ else:
             return _number(state) is not None
 
         def is_valid_transition(self, from_state: State, to_state: State) -> bool:
-            before, after = _number(from_state), _number(to_state)
-            if before is None:
-                try:
-                    before = float(self._before_gap(to_state))
-                except (TypeError, ValueError):
-                    before = None
+            before = self._before(from_state, to_state)
+            before = _number(before) if before is not None else None
+            after = _number(to_state)
             return before is not None and after is not None and after > before
+
+    class _HazardLevelReached(_AcrossGaps, EntityTriggerBase):
+        """A danger level rises to the chosen level or above it.
+
+        After a gap it is compared with the level before it. With nothing
+        known from before the gap it fires, like an alert for the home."""
+
+        _domain_specs = COUNT_DOMAIN_SPECS
+        _schema = ENTITY_STATE_TRIGGER_SCHEMA_WITH_BEHAVIOR.extend(
+            {
+                vol.Required(CONF_OPTIONS): {
+                    vol.Required(CONF_LEVEL): vol.All(vol.Coerce(int), vol.Range(min=1, max=5)),
+                },
+            }
+        )
+
+        def entity_filter(self, entities: set[str]) -> set[str]:
+            """The danger levels only, not the alert counts."""
+            registry = er.async_get(self._hass)
+            return {
+                entity_id
+                for entity_id in super().entity_filter(entities)
+                if "hazard" in (registry.async_get(entity_id).translation_key or "")
+            }
+
+        def _reached(self, state: State) -> bool:
+            level = _number(state)
+            return level is not None and level >= self._options[CONF_LEVEL]
+
+        def is_valid_state(self, state: State, report_not_triggered) -> bool:
+            super().is_valid_state(state, report_not_triggered)
+            return self._reached(state)
+
+        def is_valid_transition(self, from_state: State, to_state: State) -> bool:
+            before = self._before(from_state, to_state)
+            return before is None or not self._reached(before)
 
     TRIGGERS: dict[str, type[Trigger]] = {
         "home_alert_started": _HomeAlertStarted,
         "home_alert_cleared": _HomeAlertCleared,
         "alert_count_increased": _AlertCountIncreased,
+        "hazard_level_reached": _HazardLevelReached,
     }
 
 

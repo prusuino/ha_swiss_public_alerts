@@ -8,8 +8,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import AlertswissCoordinator, RuntimeData
-from .const import DOMAIN, SEVERITY_RANK
+from .api import Alert
+from .const import SEVERITY_RANK
 from .entity import AlertswissEntity
+from .tracker import HOME, HOME_KEY, Place
 
 # The coordinator fetches the data; entities never call the feeds themselves.
 PARALLEL_UPDATES = 0
@@ -22,29 +24,46 @@ async def async_setup_entry(
     data: RuntimeData = entry.runtime_data
     if data.alertswiss is None:
         return
-    async_add_entities([HomeAffectedBinarySensor(data.alertswiss)])
+    async_add_entities(
+        AffectedBinarySensor(data.alertswiss, place)
+        for place in (data.tracker.places if data.tracker else [HOME])
+    )
 
 
-class HomeAffectedBinarySensor(AlertswissEntity, BinarySensorEntity):
-    """On when at least one alert area covers the home location.
+class AffectedBinarySensor(AlertswissEntity, BinarySensorEntity):
+    """On when at least one alert area covers the place (home or a zone).
 
     No device class on purpose: "safety" would render as unsafe/safe in the
     frontend; the translation_key provides affected/not-affected state names
     and, through icons.json, the icon of each state.
     """
 
-    _attr_translation_key = "home_affected"
+    def __init__(self, coordinator: AlertswissCoordinator, place: Place) -> None:
+        if place.key == HOME_KEY:
+            super().__init__(coordinator, "home_affected")
+            self._attr_translation_key = "home_affected"
+        else:
+            super().__init__(coordinator, f"place_{place.key}_affected")
+            self._attr_translation_key = "place_affected"
+            self._attr_translation_placeholders = {"place": place.name}
+        self._place = place
 
-    def __init__(self, coordinator: AlertswissCoordinator) -> None:
-        super().__init__(coordinator, "home_affected")
+    @property
+    def available(self) -> bool:
+        """Not while the feed is down, nor when the zone was deleted."""
+        return super().available and self._place.position(self.hass) is not None
+
+    def _alerts(self) -> list[Alert]:
+        position = self._place.position(self.hass)
+        return self.coordinator.alerts_at(*position) if position else []
 
     @property
     def is_on(self) -> bool:
-        return bool(self.coordinator.home_alerts())
+        return bool(self._alerts())
 
     @property
     def extra_state_attributes(self) -> dict:
-        alerts = self.coordinator.home_alerts()
+        alerts = self._alerts()
         if not alerts:
             return {"alert_count": 0}
         top = max(

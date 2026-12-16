@@ -95,13 +95,13 @@ async def test_minimum_severity_and_options_apply_without_a_reload(hass: HomeAss
     feeds.alertswiss = feed(item("POA-A", severity="minor"), item("POA-B", severity="severe"), item("POA-C", severity="odd"))
     entry = await setup(hass, feeds)
     coordinator = entry.runtime_data.alertswiss
-    assert hass.states.get(entity_id(hass, entry, "active_alerts")).state == "2"  # an unknown severity ranks below minor
+    assert hass.states.get(entity_id(hass, entry, "active_alerts")).state == "3"  # an unknown severity always counts
 
     hass.config_entries.async_update_entry(entry, options={CONF_MINIMUM_SEVERITY: "severe", CONF_LANGUAGE: "fr", CONF_UPDATE_INTERVAL: 300})
     await hass.async_block_till_done()
     assert entry.runtime_data.alertswiss is coordinator  # applied in place
     assert coordinator.client.language == "fr" and coordinator.update_interval.total_seconds() == 300
-    assert hass.states.get(entity_id(hass, entry, "active_alerts")).state == "1"
+    assert hass.states.get(entity_id(hass, entry, "active_alerts")).state == "2"
     assert _marker(hass, entry, "POA-A") is None  # its marker is gone with it
 
 

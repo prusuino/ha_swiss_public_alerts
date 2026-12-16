@@ -1,0 +1,105 @@
+blueprint:
+  name: Swiss Public Alerts – notify on every alert for a place
+  description: >-
+    Sends a notification to your phone for every single Alertswiss alert that
+    covers your home location or one of your zones: when it is issued, when
+    it is escalated (for example from information to alarm) and when the
+    authority gives the all-clear, with the official text and the behaviour
+    instructions.
+
+
+    A second alert while another one is active is announced too, and nothing
+    is repeated after a restart or an outage of the feed.
+
+
+    Add your own steps in the action field, for example a text-to-speech
+    announcement or lights; `{{ title }}`, `{{ message }}`, `{{ event }}` and
+    `{{ severity }}` are available there.
+  domain: automation
+  source_url: https://github.com/prusuino/ha_swiss_public_alerts/blob/main/blueprints/automation/alert_notification.yaml
+  author: prusuino
+  homeassistant:
+    min_version: 2025.4.0
+  input:
+    alert_event:
+      name: Alert events
+      description: >-
+        The "Alert for the home location" event entity of Swiss Public
+        Alerts, or the one of a zone.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: swiss_public_alerts
+              domain: event
+    event_types:
+      name: Notify when an alert is
+      default:
+        - issued
+        - escalated
+        - all_clear
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Issued
+              value: issued
+            - label: Escalated to a higher severity
+              value: escalated
+            - label: Updated by the authority
+              value: updated
+            - label: Ended with an all-clear
+              value: all_clear
+            - label: No longer listed (without an all-clear)
+              value: ended
+    notify_device:
+      name: Phone
+      description: The phone (Home Assistant Companion app) that receives the notification.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    extra_actions:
+      name: Additional actions
+      description: Run after the notification. The notification text is available as `{{ message }}`.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max: 20
+
+triggers:
+  # An event entity comes back from "unavailable" with its last event, which
+  # is not a new one.
+  - trigger: state
+    entity_id: !input alert_event
+    not_from:
+      - unavailable
+    not_to:
+      - unavailable
+      - unknown
+
+variables:
+  event_types: !input event_types
+  notify_device: !input notify_device
+  event: "{{ trigger.to_state.attributes.event_type }}"
+  severity: "{{ trigger.to_state.attributes.severity }}"
+  title: "{{ trigger.to_state.attributes.title or 'Alertswiss' }}"
+  symbol: >-
+    {{ {'all_clear': '✅', 'ended': '✅', 'updated': 'ℹ️'}.get(event, '🚨' if severity == 'severe' else '⚠️') }}
+  message: >-
+    {% set a = trigger.to_state.attributes %}
+    {{ [a.get('publisher'), a.get('description'), (a.get('instructions') or []) | join(' ')]
+       | select | join('\n') or a.friendly_name }}
+
+conditions:
+  - condition: template
+    value_template: "{{ event in event_types }}"
+
+actions:
+  - action: "notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}"
+    data:
+      title: "{{ symbol }} {{ title }}"
+      message: "{{ message }}"
+  - sequence: !input extra_actions

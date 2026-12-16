@@ -6,10 +6,14 @@
         "description": "Official public alerts from Alertswiss (Federal Office for Civil Protection) and natural hazard danger levels from the Natural Hazards Portal of the Confederation. Whether your home is affected is determined from the alert area polygons and your Home Assistant home location; the danger levels use the postal code entered below.",
         "data": {
           "data_sources": "Data sources",
+          "places": "More places (zones)",
           "plz": "Postal code (for natural hazard levels)",
           "language": "Language",
           "minimum_severity": "Minimum severity",
           "update_interval": "Update interval"
+        },
+        "data_description": {
+          "places": "Home is always watched. Every zone chosen here, for example work, a holiday home or your parents' place, gets its own sensor and its own event entity. Zones are created under Settings → Areas, labels & zones."
         }
       }
     },
@@ -29,10 +33,14 @@
         "title": "Swiss Public Alerts options",
         "data": {
           "data_sources": "Data sources",
+          "places": "More places (zones)",
           "plz": "Postal code (for natural hazard levels)",
           "language": "Language",
           "minimum_severity": "Minimum severity",
           "update_interval": "Update interval"
+        },
+        "data_description": {
+          "places": "Home is always watched. Every zone chosen here, for example work, a holiday home or your parents' place, gets its own sensor and its own event entity. Zones are created under Settings → Areas, labels & zones."
         }
       }
     },
@@ -124,13 +132,52 @@
           "on": "Affected",
           "off": "Not affected"
         }
+      },
+      "place_affected": {
+        "name": "{place} affected",
+        "state": {
+          "on": "Affected",
+          "off": "Not affected"
+        }
+      }
+    },
+    "event": {
+      "home_alert": {
+        "name": "Alert for the home location",
+        "state_attributes": {
+          "event_type": {
+            "name": "Event",
+            "state": {
+              "issued": "New alert",
+              "escalated": "Escalated",
+              "updated": "Updated",
+              "all_clear": "All-clear",
+              "ended": "No longer listed"
+            }
+          }
+        }
+      },
+      "place_alert": {
+        "name": "Alert for {place}",
+        "state_attributes": {
+          "event_type": {
+            "name": "Event",
+            "state": {
+              "issued": "New alert",
+              "escalated": "Escalated",
+              "updated": "Updated",
+              "all_clear": "All-clear",
+              "ended": "No longer listed"
+            }
+          }
+        }
       }
     }
   },
   "triggers": {
     "home_alert_started": {
       "name": "Alert for the home location started",
-      "description": "Triggers when an Alertswiss alert begins to cover the Home Assistant home location.",
+      "description": "Triggers when an Alertswiss alert begins to cover the place of the chosen sensor (the home location or a zone), also when another alert is already active there.",
       "fields": {
         "behavior": {
           "name": "Trigger when"
@@ -142,7 +189,7 @@
     },
     "home_alert_cleared": {
       "name": "Alert for the home location cleared",
-      "description": "Triggers when no Alertswiss alert covers the home location any more.",
+      "description": "Triggers when no Alertswiss alert covers the place of the chosen sensor any more.",
       "fields": {
         "behavior": {
           "name": "Trigger when"
@@ -156,6 +203,22 @@
       "name": "Alert count increased",
       "description": "Triggers when a count sensor goes up: a new alert was published (all of Switzerland, or the home location, depending on the sensor).",
       "fields": {
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "hazard_level_reached": {
+      "name": "Danger level reached",
+      "description": "Triggers when a natural-hazard danger level rises to the chosen level or above it, for example forest fire danger level 4.",
+      "fields": {
+        "level": {
+          "name": "Level",
+          "description": "1 = low, 2 = moderate, 3 = considerable, 4 = high, 5 = very high."
+        },
         "behavior": {
           "name": "Trigger when"
         },
@@ -199,6 +262,10 @@
     "plz_unknown": {
       "title": "Swiss Public Alerts: postal code {plz} unknown",
       "description": "The postal code {plz} is not in the location dataset of the natural hazard portal, so the natural hazard sensors are unavailable. Check the postal code in the entry's Configure dialog; a four-digit Swiss postal code is expected. This notice disappears once the entry loads with a known postal code."
+    },
+    "zone_missing": {
+      "title": "Swiss Public Alerts: a zone is missing",
+      "description": "These zones were chosen as additional places, but they do not exist any more: {zones}. No alerts are tracked for them. Create the zone again, or remove it in the entry's Configure dialog, and reload the entry."
     }
   },
   "exceptions": {

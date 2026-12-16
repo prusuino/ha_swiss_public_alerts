@@ -5,7 +5,8 @@ an issue report can carry the facts instead of a description of them.
 
 Coordinates, distances, credentials and the entry's title, unique id and
 name are redacted; of the last error only the type is kept, its text can repeat a
-request URL. Entity ids and names stay readable and can contain a place name.
+request URL. Entity ids and names stay readable and can contain a place name,
+except those of the extra places, which are named after the user's zones.
 Long lists and texts are cut, the counts are kept.
 """
 from __future__ import annotations
@@ -81,7 +82,7 @@ def _compact(value: Any, depth: int = 0) -> Any:
 def _entry_values(values: Any) -> dict[str, Any]:
     """Entry data or options; names the user typed can describe a place."""
     return {
-        k: REDACTED if k in ("name", "location") and v not in (None, "") else v
+        k: REDACTED if k in ("name", "location", "places") and v not in (None, "", []) else v
         for k, v in _compact(dict(values)).items()
     }
 
@@ -109,14 +110,19 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     entities = []
     for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
         state = hass.states.get(reg.entity_id)
+        # The entities of an extra place carry the name of the user's zone.
+        place = reg.unique_id.startswith(f"{entry.entry_id}_place_")
+        attributes = dict(state.attributes) if state else None
+        if place and attributes:
+            attributes["friendly_name"] = REDACTED
         entities.append(
             {
-                "entity_id": reg.entity_id,
-                "unique_id": reg.unique_id,
+                "entity_id": f"{reg.domain}.{REDACTED}" if place else reg.entity_id,
+                "unique_id": REDACTED if place else reg.unique_id,
                 "disabled_by": reg.disabled_by,
                 "hidden_by": reg.hidden_by,
                 "state": _entity_state(reg.entity_id, state),
-                "attributes": _compact(dict(state.attributes)) if state else None,
+                "attributes": _compact(attributes),
             }
         )
     return {

@@ -5,7 +5,7 @@ rules:
     comment: The integration has no actions.
   appropriate-polling:
     status: done
-    comment: The feed is polled at the configured interval (default 10 minutes, at least 1 minute).
+    comment: The feed is polled at the configured interval (default 2 minutes, at least 1 minute).
   brands: done
   common-modules:
     status: done

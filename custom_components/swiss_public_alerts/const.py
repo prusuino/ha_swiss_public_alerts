@@ -32,6 +32,8 @@ CONF_MINIMUM_SEVERITY = "minimum_severity"
 CONF_UPDATE_INTERVAL = "update_interval"
 CONF_DATA_SOURCES = "data_sources"
 CONF_PLZ = "plz"
+CONF_PLACES = "places"
+CONF_LEVEL = "level"  # option of the danger level trigger
 
 SOURCE_ALERTSWISS = "alertswiss"
 SOURCE_HAZARDS = "natural_hazards"
@@ -71,7 +73,17 @@ SEVERITY_RANK = {
 }
 DEFAULT_MINIMUM_SEVERITY = SEVERITY_MINOR
 
-DEFAULT_UPDATE_INTERVAL = 600
+# What can happen to one alert at one place (the event entities).
+EVENT_ISSUED = "issued"
+EVENT_ESCALATED = "escalated"
+EVENT_UPDATED = "updated"
+EVENT_ALL_CLEAR = "all_clear"
+EVENT_ENDED = "ended"
+EVENT_TYPES = [EVENT_ISSUED, EVENT_ESCALATED, EVENT_UPDATED, EVENT_ALL_CLEAR, EVENT_ENDED]
+
+# An alarm should not wait long. The feed is small and meant to be read often:
+# its server lets it be cached for a few seconds only.
+DEFAULT_UPDATE_INTERVAL = 120
 MIN_UPDATE_INTERVAL = 60
 MAX_UPDATE_INTERVAL = 3600
 
