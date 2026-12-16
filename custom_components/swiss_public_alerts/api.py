@@ -7,6 +7,7 @@ import logging
 import math
 import re
 from dataclasses import dataclass, field
+from typing import Any
 from datetime import datetime
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
@@ -90,7 +91,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
 
 
-def _ring(pairs) -> tuple[tuple[float, float], ...]:
+def _ring(pairs: Any) -> tuple[tuple[float, float], ...]:
     """The (lat, lon) vertices of a coordinate list; unreadable pairs are skipped."""
     coords = []
     for pair in pairs or []:
@@ -184,7 +185,7 @@ class Alert:
         return haversine_km(lat, lon, self.centroid[0], self.centroid[1])
 
     @property
-    def summary(self) -> dict:
+    def summary(self) -> dict[str, Any]:
         """Compact representation for entity attributes."""
         return {
             "identifier": self.identifier,
@@ -252,7 +253,7 @@ class AlertswissClient:
                 alerts.append(alert)
         return FeedData(alerts=tuple(alerts), heartbeat_age_seconds=heartbeat)
 
-    def _parse_alert(self, item: dict) -> Alert | None:
+    def _parse_alert(self, item: Any) -> Alert | None:
         """Parse one alert, skipping test alerts and malformed entries."""
         if not isinstance(item, dict):
             return None
@@ -317,6 +318,7 @@ class AlertswissClient:
         )
         # The canton as the feed names it for the area; the publisher's name
         # is the fallback for alerts without a region.
+        canton_code: str | None
         if item.get("nationWide"):
             canton_code = "ch"
         elif len(cantons) == 1:

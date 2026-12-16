@@ -64,10 +64,10 @@ def _compact(value: Any, depth: int = 0) -> Any:
         return out
     if isinstance(value, (list, tuple, set, frozenset)):
         items = list(value)
-        out = [_compact(v, depth + 1) for v in items[:MAX_ITEMS]]
+        listed = [_compact(v, depth + 1) for v in items[:MAX_ITEMS]]
         if len(items) > MAX_ITEMS:
-            out.append(f"… {len(items) - MAX_ITEMS} more ({len(items)} total)")
-        return out
+            listed.append(f"… {len(items) - MAX_ITEMS} more ({len(items)} total)")
+        return listed
     if isinstance(value, (datetime, date)):
         return value.isoformat()
     if isinstance(value, timedelta):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -62,7 +64,7 @@ class AffectedBinarySensor(AlertswissEntity, BinarySensorEntity):
         return bool(self._alerts())
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         alerts = self._alerts()
         if not alerts:
             return {"alert_count": 0}

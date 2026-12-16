@@ -19,6 +19,7 @@ import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 
@@ -73,10 +74,10 @@ class HazardState:
     description: str
     web_link_text: str
     expires: int | None
-    onset: int | None = None
+    onset: float | None = None
 
     @staticmethod
-    def _iso(value: int | None) -> str | None:
+    def _iso(value: float | None) -> str | None:
         if value is None:
             return None
         from datetime import datetime, timezone
@@ -106,13 +107,14 @@ class HazardsData:
         return max((s.level for s in self.states.values()), default=0)
 
 
-def load_locations() -> list[dict]:
+def load_locations() -> list[dict[str, Any]]:
     """Load the bundled location dataset (executor only, blocking I/O)."""
     with LOCATIONS_FILE.open(encoding="utf-8") as f:
-        return json.load(f)["locations"]
+        locations: list[dict[str, Any]] = json.load(f)["locations"]
+    return locations
 
 
-def find_location(locations: list[dict], plz: str) -> HazardLocation | None:
+def find_location(locations: list[dict[str, Any]], plz: str) -> HazardLocation | None:
     """Find a place by postal code; prefers the main entry (id = plz + '00')."""
     plz = plz.strip()
     matches = [loc for loc in locations if loc.get("plz") == plz]
@@ -138,10 +140,11 @@ class HazardsClient:
         self.language = language
         self.location = location
         self._cached_version: str | None = None
-        self._cached_raw: dict | None = None
+        self._cached_raw: dict[str, Any] | None = None
         self._cached_language: str | None = None
 
-    async def _get_json(self, url: str) -> dict:
+    async def _get_json(self, url: str) -> Any:
+        """The decoded answer; its shape is checked by the caller."""
         try:
             async with self._session.get(
                 url, timeout=ClientTimeout(total=DEFAULT_TIMEOUT)
@@ -176,12 +179,12 @@ class HazardsClient:
 
         return self._parse(self._cached_raw, version)
 
-    def _parse(self, raw: dict, version: str) -> HazardsData:
+    def _parse(self, raw: dict[str, Any], version: str) -> HazardsData:
         now = time.time()
         states: dict[str, HazardState] = {}
         hazards = raw.get("hazards") or {}
         for hazard_type in HAZARD_TYPES:
-            best: dict | None = None
+            best: dict[str, Any] | None = None
             outlook_level: int | None = None
             region_ids = self.location.region_ids(hazard_type)
             for entry in hazards.get(hazard_type) or []:

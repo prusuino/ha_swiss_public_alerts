@@ -97,4 +97,6 @@ rules:
   # Platinum
   async-dependency: done
   inject-websession: done
-  strict-typing: todo
+  strict-typing:
+    status: done
+    comment: mypy in strict mode passes over the whole integration; the Types workflow runs it on every push.

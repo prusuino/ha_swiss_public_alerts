@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Platinum** on the Home Assistant quality scale: the whole integration is strictly typed, and mypy checks it on every push. Nothing changes for your entities, settings or automations.
+
 ## 1.11.0 — 2026-12-16
 
 No alert goes unnoticed any more, and not only for your home.

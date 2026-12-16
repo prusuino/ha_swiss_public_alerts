@@ -17,7 +17,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CoreState, HomeAssistant, callback
@@ -36,6 +36,9 @@ from .const import (
     EVENT_UPDATED,
     SEVERITY_RANK,
 )
+
+if TYPE_CHECKING:
+    from . import AlertswissCoordinator
 
 STORAGE_VERSION = 1
 HOME_KEY = "home"
@@ -172,7 +175,9 @@ def compare(
 class AlertTracker:
     """Compares the alerts of every place and tells the event entities."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, coordinator, places: list[Place]) -> None:
+    def __init__(
+        self, hass: HomeAssistant, entry: ConfigEntry, coordinator: AlertswissCoordinator, places: list[Place]
+    ) -> None:
         self._hass = hass
         self._entry = entry
         self._coordinator = coordinator
@@ -192,7 +197,12 @@ class AlertTracker:
     def async_listen(self, place: Place, listener: Callable[[str, dict[str, Any]], None]) -> Callable[[], None]:
         """Hear the events of one place."""
         self._listeners[place.key] = listener
-        return lambda: self._listeners.pop(place.key, None)
+
+        @callback
+        def _stop() -> None:
+            self._listeners.pop(place.key, None)
+
+        return _stop
 
     @callback
     def async_start(self) -> None:

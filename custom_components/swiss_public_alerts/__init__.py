@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -35,6 +36,7 @@ from .const import (
 )
 from .hazard_map import async_register_view
 from .hazards import (
+    HazardLocation,
     HazardsApiError,
     HazardsClient,
     HazardsData,
@@ -67,12 +69,12 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
         self.issues = IssueReporter(hass, entry.entry_id)
 
     @staticmethod
-    def _option(entry: ConfigEntry, key: str, default):
+    def _option(entry: ConfigEntry, key: str, default: Any) -> Any:
         return entry.options.get(key, entry.data.get(key, default))
 
     @property
     def minimum_severity(self) -> str:
-        return self._option(self.entry, CONF_MINIMUM_SEVERITY, DEFAULT_MINIMUM_SEVERITY)
+        return str(self._option(self.entry, CONF_MINIMUM_SEVERITY, DEFAULT_MINIMUM_SEVERITY))
 
     def passes(self, alert: Alert) -> bool:
         """Whether an alert reaches the configured minimum severity.
@@ -119,7 +121,7 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
         """Relevant alerts whose area covers the Home Assistant home location."""
         return self.alerts_at(self.hass.config.latitude, self.hass.config.longitude)
 
-    def summaries(self, alerts: list[Alert], full: bool = False) -> list[dict]:
+    def summaries(self, alerts: list[Alert], full: bool = False) -> list[dict[str, Any]]:
         """Alert summaries enriched with the distance from the home location.
 
         With full=True the (potentially long) description and instructions are
@@ -146,7 +148,7 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
 class HazardsCoordinator(DataUpdateCoordinator[HazardsData]):
     """Coordinator polling the naturgefahren.ch danger levels."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, location) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, location: HazardLocation) -> None:
         self.entry = entry
         self.client = HazardsClient(
             async_get_clientsession(hass),
@@ -210,7 +212,7 @@ type SwissPublicAlertsConfigEntry = ConfigEntry[RuntimeData]
 
 def enabled_sources(entry: ConfigEntry) -> list[str]:
     """The data sources enabled for this entry (pre-1.1.0 entries: Alertswiss)."""
-    return AlertswissCoordinator._option(entry, CONF_DATA_SOURCES, DEFAULT_DATA_SOURCES)
+    return list(AlertswissCoordinator._option(entry, CONF_DATA_SOURCES, DEFAULT_DATA_SOURCES))
 
 
 @callback

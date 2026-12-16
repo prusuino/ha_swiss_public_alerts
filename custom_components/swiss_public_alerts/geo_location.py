@@ -12,6 +12,7 @@ and from the entity registry alike, because an alert id never returns.
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from homeassistant.components.geo_location import (
     DOMAIN as GEO_LOCATION_DOMAIN,
@@ -103,6 +104,7 @@ async def async_setup_entry(
     coordinator = data.alertswiss
     registry = er.async_get(hass)
     tracked: dict[str, AlertGeolocationEvent] = {}
+    cleaned = coordinator.data is not None
 
     @callback
     def _remove(entity: AlertGeolocationEvent) -> None:
@@ -111,7 +113,7 @@ async def async_setup_entry(
         # state machine. A marker without a registry entry (not registered
         # yet) is removed as a plain entity instead.
         entity_id = registry.async_get_entity_id(
-            GEO_LOCATION_DOMAIN, DOMAIN, entity.unique_id
+            GEO_LOCATION_DOMAIN, DOMAIN, marker_unique_id(entry.entry_id, entity.alert_id)
         )
         if entity_id is not None:
             registry.async_remove(entity_id)
@@ -145,7 +147,6 @@ async def async_setup_entry(
         if new_entities:
             async_add_entities(new_entities)
 
-    cleaned = coordinator.data is not None
     async_remove_stale_markers(hass, entry, coordinator)
     entry.async_on_unload(coordinator.async_add_listener(_sync))
     _sync()
@@ -176,6 +177,11 @@ class AlertGeolocationEvent(GeolocationEvent):
         self._attr_unique_id = marker_unique_id(
             coordinator.entry.entry_id, alert.identifier
         )
+
+    @property
+    def alert_id(self) -> str:
+        """The identifier of the alert, as the feed gives it."""
+        return self._alert.identifier
 
     def update_alert(self, alert: Alert) -> None:
         """Refresh the underlying alert data."""
@@ -232,7 +238,7 @@ class AlertGeolocationEvent(GeolocationEvent):
         )
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         return {
             **self._alert.summary,
             "home_affected": self._alert.covers(

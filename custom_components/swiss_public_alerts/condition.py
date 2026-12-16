@@ -18,9 +18,9 @@ from .const import DOMAIN
 
 try:
     from homeassistant.helpers.automation import DomainSpec
-    from homeassistant.helpers.condition import Condition, make_entity_state_condition
+    from homeassistant.helpers.condition import Condition, EntityStateConditionBase
 except ImportError:  # Home Assistant before 2026.11: no condition platform API
-    CONDITIONS: dict = {}
+    CONDITIONS: dict[str, type[Condition]] = {}
 else:
     HOME_DOMAIN_SPECS = {BINARY_SENSOR_DOMAIN: DomainSpec()}
 
@@ -34,24 +34,30 @@ else:
             and entry.platform == DOMAIN
         }
 
-    class _HomeIsAffected(make_entity_state_condition(HOME_DOMAIN_SPECS, STATE_ON)):
+    class _HomeCondition(EntityStateConditionBase):
+        """Common part: the affected entities of this integration."""
+
+        _domain_specs = HOME_DOMAIN_SPECS
+
+        def entity_filter(self, entities: set[str]) -> set[str]:
+            return _own_entities(self._hass, super().entity_filter(entities))
+
+    class _HomeIsAffected(_HomeCondition):
         """The home-affected entity is on."""
 
-        def entity_filter(self, entities: set[str]) -> set[str]:
-            return _own_entities(self._hass, super().entity_filter(entities))
+        _states = {STATE_ON}
 
-    class _HomeIsNotAffected(make_entity_state_condition(HOME_DOMAIN_SPECS, STATE_OFF)):
+    class _HomeIsNotAffected(_HomeCondition):
         """The home-affected entity is off."""
 
-        def entity_filter(self, entities: set[str]) -> set[str]:
-            return _own_entities(self._hass, super().entity_filter(entities))
+        _states = {STATE_OFF}
 
-    CONDITIONS: dict[str, type[Condition]] = {
+    CONDITIONS = {
         "home_is_affected": _HomeIsAffected,
         "home_is_not_affected": _HomeIsNotAffected,
     }
 
 
-async def async_get_conditions(hass: HomeAssistant) -> dict:
+async def async_get_conditions(hass: HomeAssistant) -> dict[str, type[Condition]]:
     """Return the conditions of this integration."""
     return CONDITIONS

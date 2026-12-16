@@ -22,7 +22,7 @@ import re
 import time
 from typing import Any
 
-from aiohttp import ClientError, ClientTimeout
+from aiohttp import ClientError, ClientTimeout, web
 
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
@@ -75,7 +75,7 @@ def _thin(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return [p for p, k in zip(points, keep, strict=True) if k]
 
 
-def _kilometres(points: list) -> list[tuple[float, float]]:
+def _kilometres(points: list[Any]) -> list[tuple[float, float]]:
     return [(float(p[0]) / 1000, float(p[1]) / 1000) for p in points]
 
 
@@ -88,14 +88,14 @@ def _rounded(points: list[tuple[float, float]]) -> list[list[float]]:
     return out
 
 
-def _ring(points: list) -> list[list[float]]:
+def _ring(points: list[Any]) -> list[list[float]]:
     """A closed outline, simplified in two halves so that it stays closed."""
     line = _kilometres(points)
     half = len(line) // 2
     return _rounded(_thin(line[: half + 1])[:-1] + _thin(line[half:]))
 
 
-def _shapes(geometry: dict | None) -> tuple[list, list]:
+def _shapes(geometry: dict[str, Any] | None) -> tuple[list[list[list[float]]], list[list[list[float]]]]:
     """(outlines, lines) of a geometry; islands and cut-outs are outlines too
     and are drawn with the even-odd rule."""
     geometry = geometry or {}
@@ -114,7 +114,7 @@ def _shapes(geometry: dict | None) -> tuple[list, list]:
     return [], []
 
 
-def _region(kind: str, properties: dict, lang: str) -> tuple[str, int | None, str]:
+def _region(kind: str, properties: dict[str, Any], lang: str) -> tuple[str, int | None, str]:
     """(name, level, text) of a feature."""
     if kind == "forestfire":
         return properties.get(f"name_{lang}") or "", properties.get("level"), properties.get(f"title_{lang}") or ""
@@ -214,7 +214,7 @@ class HazardMapView(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         self._maps = HazardMaps(hass)
 
-    async def get(self, request):
+    async def get(self, request: web.Request) -> web.Response:
         hass: HomeAssistant = request.app[KEY_HASS]
         kind = request.query.get("kind")
         if kind is None:

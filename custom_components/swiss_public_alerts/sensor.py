@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, UnitOfTime
@@ -12,6 +14,7 @@ from . import AlertswissCoordinator, HazardsCoordinator, RuntimeData
 from .api import _clean_text
 from .const import DOMAIN, HAZARD_TYPES, MAX_LISTED_ALERTS
 from .entity import AlertswissEntity, HazardsEntity
+from .hazards import HazardState
 
 # The coordinator fetches the data; entities never call the feeds themselves.
 PARALLEL_UPDATES = 0
@@ -49,7 +52,7 @@ class ActiveAlertsSensor(AlertswissEntity, SensorEntity):
         return len(self.coordinator.relevant_alerts())
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         alerts = self.coordinator.relevant_alerts()[:MAX_LISTED_ALERTS]
         return {"alerts": self.coordinator.summaries(alerts)}
 
@@ -68,7 +71,7 @@ class HomeAlertsSensor(AlertswissEntity, SensorEntity):
         return len(self.coordinator.home_alerts())
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         alerts = self.coordinator.home_alerts()[:MAX_LISTED_ALERTS]
         return {"alerts": self.coordinator.summaries(alerts)}
 
@@ -105,7 +108,7 @@ class HazardLevelSensor(HazardsEntity, SensorEntity):
         self._hazard_type = hazard_type
         self._attr_translation_key = f"hazard_{key}"
 
-    def _state(self):
+    def _state(self) -> HazardState | None:
         if self.coordinator.data is None:
             return None
         return self.coordinator.data.states.get(self._hazard_type)
@@ -116,7 +119,7 @@ class HazardLevelSensor(HazardsEntity, SensorEntity):
         return state.level if state else None
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         state = self._state()
         if state is None:
             return {}
@@ -145,7 +148,7 @@ class HighestHazardSensor(HazardsEntity, SensorEntity):
         return self.coordinator.data.max_level
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         if self.coordinator.data is None:
             return {}
         states = self.coordinator.data.states

@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
-import voluptuous as vol
+from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+try:
+    import probatio as vol
+except ImportError:  # Home Assistant before 2026.10
+    import voluptuous as vol  # type: ignore[no-redef]
+
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -43,7 +48,7 @@ from .const import (
 from .hazards import HazardsApiError, HazardsClient, find_location, load_locations
 
 
-def _schema(defaults: dict) -> vol.Schema:
+def _schema(defaults: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(
@@ -96,7 +101,7 @@ def _schema(defaults: dict) -> vol.Schema:
     )
 
 
-async def _validate(hass: HomeAssistant, user_input: dict) -> dict[str, str]:
+async def _validate(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]:
     """Validate the selected sources; returns a dict of form errors."""
     errors: dict[str, str] = {}
     sources = user_input.get(CONF_DATA_SOURCES) or []
@@ -135,7 +140,7 @@ class SwissPublicAlertsConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
-    async def async_step_user(self, user_input=None):
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
 
@@ -160,7 +165,7 @@ class SwissPublicAlertsConfigFlow(ConfigFlow, domain=DOMAIN):
 class SwissPublicAlertsOptionsFlow(OptionsFlow):
     """Allow changing all settings without re-adding the integration."""
 
-    async def async_step_init(self, user_input=None):
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
             errors = await _validate(self.hass, user_input)
