@@ -1,6 +1,7 @@
 {
   "domain": "swiss_public_alerts",
   "name": "Swiss Public Alerts",
+  "after_dependencies": ["person"],
   "categories": ["weather_alerts.public_warnings"],
   "codeowners": ["@prusuino"],
   "config_flow": true,

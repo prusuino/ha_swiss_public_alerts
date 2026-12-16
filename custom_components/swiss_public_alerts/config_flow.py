@@ -30,6 +30,7 @@ from .const import (
     CONF_LANGUAGE,
     CONF_MINIMUM_SEVERITY,
     CONF_NEARBY_KM,
+    CONF_PEOPLE,
     CONF_PLACES,
     CONF_PLZ,
     CONF_UPDATE_INTERVAL,
@@ -67,6 +68,9 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             ),
             vol.Optional(CONF_PLACES, default=defaults.get(CONF_PLACES, [])): EntitySelector(
                 EntitySelectorConfig(domain="zone", multiple=True, exclude_entities=["zone.home"])
+            ),
+            vol.Optional(CONF_PEOPLE, default=defaults.get(CONF_PEOPLE, [])): EntitySelector(
+                EntitySelectorConfig(domain="person", multiple=True)
             ),
             vol.Required(
                 CONF_NEARBY_KM, default=defaults.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM)

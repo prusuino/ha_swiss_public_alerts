@@ -7,6 +7,7 @@
         "data": {
           "data_sources": "Fonti di dati",
           "places": "Altri luoghi (zone)",
+          "people": "Persone in viaggio",
           "nearby_km": "Anche le allerte nelle vicinanze",
           "plz": "Codice postale (per i gradi di pericolo naturale)",
           "language": "Lingua",
@@ -15,6 +16,7 @@
         },
         "data_description": {
           "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone.",
+          "people": "Per ogni persona scelta qui l'integrazione verifica se un'allerta vale nel luogo in cui si trova. La persona deve avere in Home Assistant un dispositivo con posizione, per esempio un telefono con l'app Companion. A casa segnalano solo gli eventi del domicilio.",
           "nearby_km": "0: disattivato. Altrimenti le entità evento segnalano anche le allerte la cui zona termina entro questa distanza da un luogo sorvegliato. I sensori «interessato» restano invariati."
         }
       }
@@ -36,6 +38,7 @@
         "data": {
           "data_sources": "Fonti di dati",
           "places": "Altri luoghi (zone)",
+          "people": "Persone in viaggio",
           "nearby_km": "Anche le allerte nelle vicinanze",
           "plz": "Codice postale (per i gradi di pericolo naturale)",
           "language": "Lingua",
@@ -44,6 +47,7 @@
         },
         "data_description": {
           "places": "Il domicilio è sempre sorvegliato. Ogni zona scelta qui, per esempio il lavoro, una casa di vacanza o la casa dei genitori, riceve un proprio sensore e una propria entità evento. Le zone si creano in Impostazioni → Aree, etichette e zone.",
+          "people": "Per ogni persona scelta qui l'integrazione verifica se un'allerta vale nel luogo in cui si trova. La persona deve avere in Home Assistant un dispositivo con posizione, per esempio un telefono con l'app Companion. A casa segnalano solo gli eventi del domicilio.",
           "nearby_km": "0: disattivato. Altrimenti le entità evento segnalano anche le allerte la cui zona termina entro questa distanza da un luogo sorvegliato. I sensori «interessato» restano invariati."
         }
       }
@@ -268,8 +272,8 @@
       "description": "Il codice postale {plz} non è nei dati delle località del portale dei pericoli naturali, quindi i sensori dei pericoli naturali non sono disponibili. Controlla il codice postale nel dialogo «Configura» della voce; è atteso un NPA svizzero a quattro cifre. Questo avviso scompare appena la voce si carica con un codice postale noto."
     },
     "zone_missing": {
-      "title": "Swiss Public Alerts: manca una zona",
-      "description": "Queste zone sono state scelte come altri luoghi, ma non esistono più: {zones}. Per loro non viene seguita alcuna allerta. Ricrea la zona oppure rimuovila nella configurazione della voce, poi ricarica la voce."
+      "title": "Swiss Public Alerts: manca una zona o una persona",
+      "description": "Queste zone o persone sono state scelte, ma non esistono più: {zones}. Per loro non viene seguita alcuna allerta. Ricreale oppure rimuovile nella configurazione della voce, poi ricarica la voce."
     }
   },
   "exceptions": {

@@ -7,6 +7,7 @@
         "data": {
           "data_sources": "Sources de données",
           "places": "Autres lieux (zones)",
+          "people": "Personnes en déplacement",
           "nearby_km": "Aussi les alertes à proximité",
           "plz": "Code postal (pour les degrés de danger naturel)",
           "language": "Langue",
@@ -15,6 +16,7 @@
         },
         "data_description": {
           "places": "Le domicile est toujours surveillé. Chaque zone choisie ici, par exemple le travail, une maison de vacances ou le domicile des parents, reçoit son propre capteur et sa propre entité d'événement. Les zones se créent sous Paramètres → Pièces, étiquettes et zones.",
+          "people": "Pour chaque personne choisie ici, l'intégration vérifie si une alerte concerne l'endroit où elle se trouve. La personne doit avoir dans Home Assistant un appareil avec localisation, par exemple un téléphone avec l'application Companion. À la maison, seuls les événements du domicile signalent les alertes.",
           "nearby_km": "0 : désactivé. Sinon, les entités d'événement signalent aussi les alertes dont la zone s'arrête à cette distance au plus d'un lieu surveillé. Les capteurs « concerné » ne changent pas."
         }
       }
@@ -36,6 +38,7 @@
         "data": {
           "data_sources": "Sources de données",
           "places": "Autres lieux (zones)",
+          "people": "Personnes en déplacement",
           "nearby_km": "Aussi les alertes à proximité",
           "plz": "Code postal (pour les degrés de danger naturel)",
           "language": "Langue",
@@ -44,6 +47,7 @@
         },
         "data_description": {
           "places": "Le domicile est toujours surveillé. Chaque zone choisie ici, par exemple le travail, une maison de vacances ou le domicile des parents, reçoit son propre capteur et sa propre entité d'événement. Les zones se créent sous Paramètres → Pièces, étiquettes et zones.",
+          "people": "Pour chaque personne choisie ici, l'intégration vérifie si une alerte concerne l'endroit où elle se trouve. La personne doit avoir dans Home Assistant un appareil avec localisation, par exemple un téléphone avec l'application Companion. À la maison, seuls les événements du domicile signalent les alertes.",
           "nearby_km": "0 : désactivé. Sinon, les entités d'événement signalent aussi les alertes dont la zone s'arrête à cette distance au plus d'un lieu surveillé. Les capteurs « concerné » ne changent pas."
         }
       }
@@ -268,8 +272,8 @@
       "description": "Le code postal {plz} ne figure pas dans les données de localisation du portail des dangers naturels, les capteurs de dangers naturels sont donc indisponibles. Vérifie le code postal dans le dialogue « Configurer » de l'entrée ; un NPA suisse à quatre chiffres est attendu. Cet avis disparaît dès que l'entrée se charge avec un code postal connu."
     },
     "zone_missing": {
-      "title": "Swiss Public Alerts : une zone manque",
-      "description": "Ces zones ont été choisies comme autres lieux, mais elles n'existent plus : {zones}. Aucune alerte n'est suivie pour elles. Recréez la zone ou retirez-la dans la configuration de l'entrée, puis rechargez l'entrée."
+      "title": "Swiss Public Alerts : une zone ou une personne manque",
+      "description": "Ces zones ou personnes ont été choisies, mais elles n'existent plus : {zones}. Aucune alerte n'est suivie pour elles. Recréez-les ou retirez-les dans la configuration de l'entrée, puis rechargez l'entrée."
     }
   },
   "exceptions": {

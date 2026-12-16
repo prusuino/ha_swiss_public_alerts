@@ -82,7 +82,7 @@ def _compact(value: Any, depth: int = 0) -> Any:
 def _entry_values(values: Any) -> dict[str, Any]:
     """Entry data or options; names the user typed can describe a place."""
     return {
-        k: REDACTED if k in ("name", "location", "places") and v not in (None, "", []) else v
+        k: REDACTED if k in ("name", "location", "places", "people") and v not in (None, "", []) else v
         for k, v in _compact(dict(values)).items()
     }
 
@@ -110,7 +110,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     entities = []
     for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
         state = hass.states.get(reg.entity_id)
-        # The entities of an extra place carry the name of the user's zone.
+        # The entities of an extra place carry the name of the user's zone or person.
         place = reg.unique_id.startswith(f"{entry.entry_id}_place_")
         attributes = dict(state.attributes) if state else None
         if place and attributes:

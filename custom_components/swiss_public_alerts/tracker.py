@@ -15,6 +15,12 @@ With a distance set in the options, an alert whose area ends within it is
 followed like one that covers the place. Its events say so (`affected` is
 false, `area_distance_km` tells how far), and when its area is extended over
 the place that counts as an escalation.
+
+A person is a place that moves. The comparison then also runs when the
+position changes, so that driving into an area is announced. Driving out of
+it is not: the alert goes on, it is only remembered, and coming back does not
+announce it again. At home the events of the home location speak, the ones of
+the person rest.
 """
 
 from __future__ import annotations
@@ -25,9 +31,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import CoreState, HomeAssistant, callback
+from homeassistant.const import STATE_HOME
+from homeassistant.core import CoreState, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 
@@ -55,41 +62,51 @@ SETTLE_SECONDS = 10
 
 @dataclass(frozen=True)
 class Place:
-    """A watched place: the home location or a zone."""
+    """A watched place: the home location, a zone, or where a person is."""
 
     key: str
     name: str
-    zone_entity_id: str | None = None
+    entity_id: str | None = None
+    moves: bool = False
 
     def position(self, hass: HomeAssistant) -> tuple[float, float] | None:
-        """Where the place is now; None when its zone is gone."""
-        if self.zone_entity_id is None:
+        """Where the place is now; None when its zone is gone, or when nothing
+        is known about where the person is."""
+        if self.entity_id is None:
             return hass.config.latitude, hass.config.longitude
-        if (state := hass.states.get(self.zone_entity_id)) is None:
+        if (state := hass.states.get(self.entity_id)) is None:
             return None
         latitude, longitude = state.attributes.get("latitude"), state.attributes.get("longitude")
         return None if latitude is None or longitude is None else (latitude, longitude)
+
+    def at_home(self, hass: HomeAssistant) -> bool:
+        """Whether this is a person who is at home."""
+        return self.moves and self.entity_id is not None and hass.states.is_state(self.entity_id, STATE_HOME)
 
 
 HOME = Place(HOME_KEY, "")
 
 
 @callback
-def resolve_places(hass: HomeAssistant, zone_entity_ids: list[str]) -> tuple[list[Place], list[str]]:
-    """The places for the chosen zones, and the zones that do not exist.
+def resolve_places(
+    hass: HomeAssistant, zones: list[str], people: list[str]
+) -> tuple[list[Place], list[str]]:
+    """The places for the chosen zones and people, and the ones that do not exist.
 
-    The key comes from the zone's own unique id where it has one, so the
-    entities of a place survive a renamed zone.
+    The key comes from the entity's own unique id where it has one, so the
+    entities of a place survive a renamed zone or person.
     """
     registry = er.async_get(hass)
     places, missing = [], []
-    for zone_entity_id in zone_entity_ids:
-        if (state := hass.states.get(zone_entity_id)) is None:
-            missing.append(zone_entity_id)
+    for entity_id in (*zones, *people):
+        if (state := hass.states.get(entity_id)) is None:
+            missing.append(entity_id)
             continue
-        zone = registry.async_get(zone_entity_id)
-        key = zone.unique_id if zone is not None else zone_entity_id.split(".", 1)[1]
-        places.append(Place(key, state.name, zone_entity_id))
+        known = registry.async_get(entity_id)
+        key = known.unique_id if known is not None else entity_id.split(".", 1)[1]
+        if moves := entity_id in people:
+            key = f"person_{key}"
+        places.append(Place(key, state.name, entity_id, moves))
     return places, missing
 
 
@@ -192,6 +209,38 @@ def compare(
     return events, now
 
 
+def compare_moving(
+    known: dict[str, dict[str, Any]],
+    active: list[Alert],
+    clears: list[Alert],
+    others: list[Alert],
+    distances: dict[str, float | None],
+) -> tuple[list[tuple[str, dict[str, Any]]], dict[str, dict[str, Any]]]:
+    """The same for a person. `others` are the alerts that go on elsewhere.
+
+    One the person has left stays known, marked `away`: neither its end nor
+    its all-clear concerns them any more. All-clears they did not hear the
+    alert of are left out, they would only follow from the way they take.
+    """
+    active_by_key = _by_key(active)
+    left = {
+        key: {**before, "away": True}
+        for key in _by_key(others)
+        if key not in active_by_key and (before := known.get(key)) is not None and not before["clear"]
+    }
+    heard = {
+        key: before
+        for key, before in known.items()
+        if key not in left and (key in active_by_key or not before.get("away"))
+    }
+    events, now = compare(heard, active, clears, set(), distances)
+    for key, alert in now.items():
+        # once told "you are inside", walking along the edge tells nothing new
+        if heard.get(key, {}).get("affected"):
+            alert["affected"] = True
+    return events, {**now, **left}
+
+
 class AlertTracker:
     """Compares the alerts of every place and tells the event entities."""
 
@@ -229,8 +278,14 @@ class AlertTracker:
         """Begin to compare: at once, or when Home Assistant has started."""
 
         @callback
+        def _moved(_event: Event[EventStateChangedData]) -> None:
+            self.async_process()
+
+        @callback
         def _begin(_now: Any = None) -> None:
             self._entry.async_on_unload(self._coordinator.async_add_listener(self.async_process))
+            if people := [place.entity_id for place in self.places if place.moves and place.entity_id]:
+                self._entry.async_on_unload(async_track_state_change_event(self._hass, people, _moved))
             self.async_process()
 
         @callback
@@ -258,16 +313,22 @@ class AlertTracker:
         clears = [a for a in coordinator.data.alerts if a.all_clear]
         for place in self.places:
             position = place.position(self._hass)
-            if position is None:  # the zone was deleted; the repair notice says so
+            if position is None:  # a deleted zone (the repair notice says so) or a person without a position
                 if place.key in known_before:
                     after[place.key] = known_before[place.key]
                 continue
             distances = {a.identifier: a.area_distance_km(*position) for a in coordinator.data.alerts}
             near = {i for i, km in distances.items() if km is not None and km <= nearby}
-            active = [a for a in coordinator.relevant_alerts() if a.identifier in near]
-            here = {a.identifier for a in clears if coordinator.passes(a) and a.identifier in near}
-            events, after[place.key] = compare(known_before.get(place.key, {}), active, clears, here, distances)
-            if silent or place.key not in known_before:
+            relevant = coordinator.relevant_alerts()
+            active = [a for a in relevant if a.identifier in near]
+            known = known_before.get(place.key, {})
+            if place.moves:
+                others = [a for a in relevant if a.identifier not in near]
+                events, after[place.key] = compare_moving(known, active, clears, others, distances)
+            else:
+                here = {a.identifier for a in clears if coordinator.passes(a) and a.identifier in near}
+                events, after[place.key] = compare(known, active, clears, here, distances)
+            if silent or place.key not in known_before or place.at_home(self._hass):
                 continue  # a new place starts with what is there
             if (listener := self._listeners.get(place.key)) is not None:
                 for event_type, details in events:

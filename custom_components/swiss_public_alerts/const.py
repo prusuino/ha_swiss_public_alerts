@@ -33,6 +33,7 @@ CONF_UPDATE_INTERVAL = "update_interval"
 CONF_DATA_SOURCES = "data_sources"
 CONF_PLZ = "plz"
 CONF_PLACES = "places"
+CONF_PEOPLE = "people"
 CONF_NEARBY_KM = "nearby_km"
 CONF_LEVEL = "level"  # option of the danger level trigger
 

@@ -65,9 +65,21 @@ The *home location affected* sensor answers "is there an alert right now?". It s
 
 Under **Configure → More places (zones)** you choose any of your Home Assistant zones, for example work, a holiday home or your parents' place. Each gets its own *affected* sensor and its own event entity, with the same exact area check as your home. Create zones under **Settings → Areas, labels & zones**; only the centre of the zone counts, not its radius. A zone that is removed from the list takes its entities with it; one that was deleted in Home Assistant raises a notice under **Settings → Repairs**.
 
+## People on the move
+
+Under **Configure → People on the move** you choose persons of your Home Assistant. Each gets an *affected* sensor and an event entity that follow them, so you hear of an alert where you are and not only where you live:
+
+- An event arrives when an alert is issued where the person is, and also when they travel into the area of one that is already active.
+- Leaving the area announces nothing, because the danger goes on there, and coming back does not announce the same alert again unless it was escalated.
+- While the person is at home only the events of the home location report; otherwise everything would arrive twice. What is active at home is not announced again on leaving the house.
+- The person needs a device with a location, for example a phone with the Home Assistant Companion app. The integration knows the position only as recently as Home Assistant does, on the road often some minutes late. Without a position the sensor is unavailable.
+- The position stays in your Home Assistant: the integration always loads the alerts for all of Switzerland and compares them there.
+
+This does not replace the Alertswiss app on your phone.
+
 ## Alerts nearby
 
-An alert often ends at a municipal or cantonal border a short way from your door. Under **Configure → Alerts nearby as well** you set a distance from 1 to 50 km; the default is 0, off. The event entities of your home and of your zones then also report alerts whose area ends within that distance:
+An alert often ends at a municipal or cantonal border a short way from your door. Under **Configure → Alerts nearby as well** you set a distance from 1 to 50 km; the default is 0, off. The event entities of your home, your zones and your people then also report alerts whose area ends within that distance:
 
 - `affected` tells whether the place itself lies inside the area, and `area_distance_km` how far away the area ends (0 inside of it). The distance is measured to the edge of the area, not to its centre.
 - When an alert nearby is extended over the place, that arrives as `escalated`.
@@ -309,7 +321,7 @@ The integration is listed in the Marketplace default catalog (formerly the HACS 
 
 1. Go to **Settings → Devices & Services → Add Integration**.
 2. Search for **"Swiss Public Alerts"**.
-3. Select the **data sources** (Alertswiss alerts and/or natural hazard danger levels), and for the danger levels enter your **Swiss postal code**. Optionally pick **more places**: zones that are watched like your home, and a distance for **alerts nearby**.
+3. Select the **data sources** (Alertswiss alerts and/or natural hazard danger levels), and for the danger levels enter your **Swiss postal code**. Optionally pick **more places**: zones that are watched like your home, **people on the move**, and a distance for **alerts nearby**.
 4. Choose the feed language, the minimum severity to track (information / warning / alarm), and the update interval (120 seconds by default; installations from before 1.11.0 keep theirs, often 600).
 5. Done — the entities and the map markers appear automatically. For a dashboard, see [Bundled cards & dashboard](https://github.com/prusuino/ha_swiss_public_alerts#bundled-cards--dashboard).
 

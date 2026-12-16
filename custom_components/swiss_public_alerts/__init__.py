@@ -22,6 +22,7 @@ from .const import (
     CONF_LANGUAGE,
     CONF_MINIMUM_SEVERITY,
     CONF_NEARBY_KM,
+    CONF_PEOPLE,
     CONF_PLACES,
     CONF_PLZ,
     CONF_UPDATE_INTERVAL,
@@ -224,7 +225,7 @@ def enabled_sources(entry: ConfigEntry) -> list[str]:
 
 @callback
 def _remove_dropped_places(hass: HomeAssistant, entry: ConfigEntry, places: list[Place]) -> None:
-    """Delete the entities of zones that are no longer chosen."""
+    """Delete the entities of zones and people that are no longer chosen."""
     registry = er.async_get(hass)
     prefix = f"{entry.entry_id}_place_"
     wanted = {f"{prefix}{place.key}_{suffix}" for place in places for suffix in ("affected", "alert")}
@@ -288,8 +289,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwissPublicAlertsConfigE
 
     tracker = None
     zones = list(AlertswissCoordinator._option(entry, CONF_PLACES, []))
+    people = list(AlertswissCoordinator._option(entry, CONF_PEOPLE, []))
     if alertswiss is not None:
-        places, missing = resolve_places(hass, zones)
+        places, missing = resolve_places(hass, zones, people)
         if missing:
             IssueReporter(hass, entry.entry_id).raise_now("zone_missing", {"zones": ", ".join(missing)})
         else:
@@ -308,7 +310,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwissPublicAlertsConfigE
         new_sources = enabled_sources(entry)
         new_plz = str(AlertswissCoordinator._option(entry, CONF_PLZ, ""))
         new_zones = AlertswissCoordinator._option(entry, CONF_PLACES, [])
-        if set(new_sources) != set(sources) or set(new_zones) != set(zones) or (
+        new_people = AlertswissCoordinator._option(entry, CONF_PEOPLE, [])
+        new_watched = (set(new_sources), set(new_zones), set(new_people))
+        if new_watched != (set(sources), set(zones), set(people)) or (
             SOURCE_HAZARDS in new_sources
             and (hazards is None or hazards.client.location.plz != new_plz)
         ):

@@ -7,6 +7,7 @@
         "data": {
           "data_sources": "Datenquellen",
           "places": "Weitere Orte (Zonen)",
+          "people": "Personen unterwegs",
           "nearby_km": "Auch Meldungen in der Nähe",
           "plz": "Postleitzahl (für Naturgefahren-Stufen)",
           "language": "Sprache",
@@ -15,6 +16,7 @@
         },
         "data_description": {
           "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt.",
+          "people": "Für jede gewählte Person wird geprüft, ob eine Meldung dort gilt, wo sie gerade ist. Dazu braucht die Person in Home Assistant ein Gerät mit Standort, zum Beispiel das Handy mit der Companion-App. Zu Hause melden nur die Ereignisse des Wohnorts.",
           "nearby_km": "0: aus. Sonst melden die Ereignis-Entitäten auch Meldungen, deren Gebiet höchstens so weit von einem überwachten Ort entfernt endet. Die Sensoren «betroffen» bleiben davon unberührt."
         }
       }
@@ -36,6 +38,7 @@
         "data": {
           "data_sources": "Datenquellen",
           "places": "Weitere Orte (Zonen)",
+          "people": "Personen unterwegs",
           "nearby_km": "Auch Meldungen in der Nähe",
           "plz": "Postleitzahl (für Naturgefahren-Stufen)",
           "language": "Sprache",
@@ -44,6 +47,7 @@
         },
         "data_description": {
           "places": "Der Wohnort wird immer überwacht. Jede hier gewählte Zone, zum Beispiel Arbeit, Ferienhaus oder Eltern, bekommt einen eigenen Sensor und eine eigene Ereignis-Entität. Zonen werden unter Einstellungen → Bereiche, Labels & Zonen angelegt.",
+          "people": "Für jede gewählte Person wird geprüft, ob eine Meldung dort gilt, wo sie gerade ist. Dazu braucht die Person in Home Assistant ein Gerät mit Standort, zum Beispiel das Handy mit der Companion-App. Zu Hause melden nur die Ereignisse des Wohnorts.",
           "nearby_km": "0: aus. Sonst melden die Ereignis-Entitäten auch Meldungen, deren Gebiet höchstens so weit von einem überwachten Ort entfernt endet. Die Sensoren «betroffen» bleiben davon unberührt."
         }
       }
@@ -268,8 +272,8 @@
       "description": "Die Postleitzahl {plz} ist nicht im Ortsdatensatz des Naturgefahrenportals, darum sind die Naturgefahren-Sensoren nicht verfügbar. Prüfe die Postleitzahl im Dialog „Konfigurieren“ des Eintrags; erwartet wird eine vierstellige Schweizer PLZ. Dieser Hinweis verschwindet, sobald der Eintrag mit einer bekannten PLZ lädt."
     },
     "zone_missing": {
-      "title": "Swiss Public Alerts: eine Zone fehlt",
-      "description": "Diese Zonen wurden als weitere Orte gewählt, existieren aber nicht mehr: {zones}. Für sie werden keine Meldungen verfolgt. Lege die Zone wieder an oder entferne sie im Konfigurieren-Dialog des Eintrags und lade den Eintrag neu."
+      "title": "Swiss Public Alerts: eine Zone oder Person fehlt",
+      "description": "Diese Zonen oder Personen wurden ausgewählt, existieren aber nicht mehr: {zones}. Für sie werden keine Meldungen verfolgt. Lege sie wieder an oder entferne sie im Konfigurieren-Dialog des Eintrags und lade den Eintrag neu."
     }
   },
   "exceptions": {

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **New: alerts nearby.** Under *Configure* you can set a distance of up to 50 km. The event entities then also report alerts whose area ends that close to your home or one of your zones, with the distance and whether the place itself is affected. Off by default, so nothing changes unless you want it. If you use the blueprint *notify on every alert for a place*, import it again: it then writes the distance into the title.
+- **New: people on the move.** Choose persons under *Configure*, and each gets its own *affected* sensor and event entity that follow their position: you hear of an alert issued where they are, and when they travel into the area of an active one. It needs a location in Home Assistant, such as a phone with the Companion app. The position never leaves Home Assistant.
+- **New: alerts nearby.** Under *Configure* you can set a distance of up to 50 km. The event entities then also report alerts whose area ends that close to your home, one of your zones or a person on the move, with the distance and whether the place itself is affected. Off by default, so nothing changes unless you want it. If you use the blueprint *notify on every alert for a place*, import it again: it then writes the distance into the title.
 - **Platinum** on the Home Assistant quality scale: the whole integration is strictly typed, and mypy checks it on every push. Nothing changes for your entities, settings or automations.
 
 ## 1.11.0 — 2026-12-16
