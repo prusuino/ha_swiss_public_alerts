@@ -89,7 +89,7 @@ async def test_an_active_alarm_does_not_end_because_it_cannot_be_read(hass: Home
     await hass.async_block_till_done()
     assert "ended" not in heard
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"alert_unreadable_{entry.entry_id}")
-    assert issue.translation_placeholders == {"alerts": "POA-1-2"}
+    assert issue.translation_placeholders == {"alerts": "POA-1-2", "website": "www.alert.swiss"}
 
     # readable again: the same alert, revised, and then its real end
     feeds.alertswiss = await source(item("POA-1-3", severity="severe"))

@@ -269,11 +269,11 @@
     },
     "feed_stale": {
       "title": "Swiss Public Alerts: i dati di Alertswiss non sono aggiornati",
-      "description": "Il servizio Alertswiss risponde, ma non aggiorna le allerte da più di mezz'ora. Le allerte mostrate possono essere superate e quelle nuove possono mancare. Nel frattempo consulta www.alert.swiss o l'app Alertswiss. Questo avviso scompare appena i dati sono di nuovo aggiornati."
+      "description": "Il servizio Alertswiss risponde, ma non aggiorna le allerte da più di mezz'ora. Le allerte mostrate possono essere superate e quelle nuove possono mancare. Nel frattempo consulta {website} o l'app Alertswiss. Questo avviso scompare appena i dati sono di nuovo aggiornati."
     },
     "alert_unreadable": {
       "title": "Swiss Public Alerts: un'allerta non è leggibile",
-      "description": "Alertswiss contiene allerte che questa integrazione non riesce a leggere: {alerts}. Mancano nelle entità, quindi «non interessato» può essere errato. Consulta www.alert.swiss o l'app Alertswiss. Questo avviso scompare appena tutte le allerte sono di nuovo leggibili."
+      "description": "Alertswiss contiene allerte che questa integrazione non riesce a leggere: {alerts}. Mancano nelle entità, quindi «non interessato» può essere errato. Consulta {website} o l'app Alertswiss. Questo avviso scompare appena tutte le allerte sono di nuovo leggibili."
     },
     "plz_unknown": {
       "title": "Swiss Public Alerts: codice postale {plz} sconosciuto",

@@ -95,6 +95,9 @@ MAX_NEARBY_KM = 50
 
 DEFAULT_TIMEOUT = 20
 
+# Named in the notices as the place to look meanwhile.
+ALERTSWISS_WEBSITE = "www.alert.swiss"
+
 # The feed is normally a few seconds old. Beyond this its server still
 # answers, but nobody fills in new alerts any more.
 MAX_HEARTBEAT_AGE_SECONDS = 1800

@@ -18,6 +18,7 @@ from .api import Alert, AlertswissApiError, AlertswissClient, FeedData
 from .issues import IssueReporter, async_clear_entry_issues
 from .static_files import async_serve_files
 from .const import (
+    ALERTSWISS_WEBSITE,
     CONF_DATA_SOURCES,
     CONF_LANGUAGE,
     CONF_MINIMUM_SEVERITY,
@@ -113,11 +114,13 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
             ) from err
         self.issues.clear("unreachable", suffix="alertswiss")
         if (feed.heartbeat_age_seconds or 0) > MAX_HEARTBEAT_AGE_SECONDS:
-            self.issues.raise_now("feed_stale")
+            self.issues.raise_now("feed_stale", {"website": ALERTSWISS_WEBSITE})
         else:
             self.issues.clear("feed_stale")
         if feed.unreadable:
-            self.issues.raise_now("alert_unreadable", {"alerts": ", ".join(feed.unreadable)})
+            self.issues.raise_now(
+                "alert_unreadable", {"alerts": ", ".join(feed.unreadable), "website": ALERTSWISS_WEBSITE}
+            )
         else:
             self.issues.clear("alert_unreadable")
         return feed

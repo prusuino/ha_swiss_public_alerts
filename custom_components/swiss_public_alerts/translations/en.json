@@ -269,11 +269,11 @@
     },
     "feed_stale": {
       "title": "Swiss Public Alerts: Alertswiss feed is out of date",
-      "description": "The Alertswiss service answers, but has not updated its alerts for more than half an hour. The alerts shown may be out of date and new ones may be missing. Until this is fixed, check www.alert.swiss or the Alertswiss app. This notice disappears as soon as the feed is up to date again."
+      "description": "The Alertswiss service answers, but has not updated its alerts for more than half an hour. The alerts shown may be out of date and new ones may be missing. Until this is fixed, check {website} or the Alertswiss app. This notice disappears as soon as the feed is up to date again."
     },
     "alert_unreadable": {
       "title": "Swiss Public Alerts: an alert could not be read",
-      "description": "The Alertswiss feed contains alerts this integration cannot read: {alerts}. They are missing from the entities, so 'not affected' may be wrong. Check www.alert.swiss or the Alertswiss app. This notice disappears once all alerts can be read again."
+      "description": "The Alertswiss feed contains alerts this integration cannot read: {alerts}. They are missing from the entities, so 'not affected' may be wrong. Check {website} or the Alertswiss app. This notice disappears once all alerts can be read again."
     },
     "plz_unknown": {
       "title": "Swiss Public Alerts: postal code {plz} unknown",
