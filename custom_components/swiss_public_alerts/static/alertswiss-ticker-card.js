@@ -29,6 +29,7 @@ const ALERTSWISS_WAPPEN = '/swiss_public_alerts/static/wappen';
 const ALERTSWISS_L10N = {
   de: {
     no_alerts: 'Keine aktiven Meldungen',
+    unreachable: 'Alertswiss nicht erreichbar – Meldungen unbekannt',
     none_home: 'Aktuell keine Behördenmeldungen für deinen Standort.',
     instructions: 'Verhaltensanweisungen',
     official: 'Zur offiziellen Meldung',
@@ -41,6 +42,7 @@ const ALERTSWISS_L10N = {
   },
   en: {
     no_alerts: 'No active alerts',
+    unreachable: 'Alertswiss not reachable – alerts unknown',
     none_home: 'Currently no public alerts for your location.',
     instructions: 'Instructions',
     official: 'Official alert',
@@ -53,6 +55,7 @@ const ALERTSWISS_L10N = {
   },
   fr: {
     no_alerts: 'Aucune alerte active',
+    unreachable: 'Alertswiss injoignable – alertes inconnues',
     none_home: "Actuellement aucune alerte officielle pour votre emplacement.",
     instructions: 'Consignes de comportement',
     official: "Vers l'alerte officielle",
@@ -65,6 +68,7 @@ const ALERTSWISS_L10N = {
   },
   it: {
     no_alerts: 'Nessuna allerta attiva',
+    unreachable: 'Alertswiss non raggiungibile – allerte sconosciute',
     none_home: 'Attualmente nessuna allerta ufficiale per la tua posizione.',
     instructions: 'Istruzioni di comportamento',
     official: "All'allerta ufficiale",
@@ -136,6 +140,12 @@ function awWappen(code, size) {
   return c === 'ch' || ALERTSWISS_CANTONS.some(([k]) => k === c)
     ? `<img class="wappen" style="height:${size}px" src="${ALERTSWISS_WAPPEN}/${c}.png"/>`
     : '';
+}
+
+/* Without a value nothing is known about the alerts: the feed is down, or the
+ * entity is not there (yet). That must never look like "no alerts". */
+function awDown(st) {
+  return !st || st.state === 'unavailable' || st.state === 'unknown';
 }
 
 /* Shared alert filtering used by ticker and list card. */
@@ -241,13 +251,13 @@ class AlertswissTickerCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const st = hass.states[this._config.entity];
-    if (!st) return;
     if (!this.shadowRoot) this._build();
-    const alerts = awFilter(st.attributes.alerts || [], this._config);
-    const key = JSON.stringify(alerts.map((a) => a.identifier));
+    const down = awDown(st);
+    const alerts = awFilter((!down && st.attributes.alerts) || [], this._config);
+    const key = JSON.stringify([down, alerts.map((a) => a.identifier)]);
     if (key === this._key) return; /* avoid restarting the animation on every state write */
     this._key = key;
-    this._render(alerts);
+    this._render(alerts, down);
   }
 
   _build() {
@@ -268,7 +278,12 @@ class AlertswissTickerCard extends HTMLElement {
     this._track = r.getElementById('track');
   }
 
-  _render(alerts) {
+  _render(alerts, down) {
+    if (down) {
+      this._track.style.animation = 'none';
+      this._track.innerHTML = `<span class="empty">⚠️ ${awEsc(awLang(this._hass).unreachable)}</span>`;
+      return;
+    }
     if (!alerts.length) {
       this._track.style.animation = 'none';
       this._track.innerHTML =
@@ -307,10 +322,9 @@ class AlertswissAlertCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const st = hass.states[this._config.entity];
-    if (!st) return;
     if (!this.shadowRoot) this._build();
     const key = JSON.stringify(
-      [st.state, (st.attributes.alerts || []).map((a) => a.identifier)]
+      awDown(st) ? null : [st.state, (st.attributes.alerts || []).map((a) => a.identifier)]
     );
     if (key === this._key) return;
     this._key = key;
@@ -360,6 +374,10 @@ class AlertswissAlertCard extends HTMLElement {
     const lc = awLangCode(this._hass);
     const c = this._config;
 
+    if (awDown(st)) {
+      this._body.innerHTML = `<div class="empty">⚠️ ${awEsc(L.unreachable)}</div>`;
+      return;
+    }
     if (st.state !== 'on') {
       this._body.innerHTML = `<div class="empty">✅ ${awEsc(c.empty_text || L.none_home)}</div>`;
       return;
@@ -443,14 +461,14 @@ class AlertswissListCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const st = hass.states[this._config.entity];
-    if (!st) return;
     if (!this.shadowRoot) this._build();
-    let alerts = awFilter(st.attributes.alerts || [], this._config);
+    const down = awDown(st);
+    let alerts = awFilter((!down && st.attributes.alerts) || [], this._config);
     if (this._config.max_items > 0) alerts = alerts.slice(0, this._config.max_items);
-    const key = JSON.stringify(alerts.map((a) => a.identifier));
+    const key = JSON.stringify([down, alerts.map((a) => a.identifier)]);
     if (key === this._key) return;
     this._key = key;
-    this._render(alerts);
+    this._render(alerts, down);
   }
 
   _build() {
@@ -477,10 +495,14 @@ class AlertswissListCard extends HTMLElement {
     if (this._config.title) { this._title.hidden = false; this._title.textContent = this._config.title; }
   }
 
-  _render(alerts) {
+  _render(alerts, down) {
     const L = awLang(this._hass);
     const lc = awLangCode(this._hass);
     const c = this._config;
+    if (down) {
+      this._rows.innerHTML = `<div class="empty">⚠️ ${awEsc(L.unreachable)}</div>`;
+      return;
+    }
     if (!alerts.length) {
       this._rows.innerHTML = `<div class="empty">✅ ${awEsc(c.empty_text || L.no_alerts)}</div>`;
       return;

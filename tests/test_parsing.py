@@ -114,7 +114,7 @@ def test_hazard_levels_pick_the_worst_valid_entry_for_the_location():
     assert wind.level == 2 and wind.outlook_level == 3
     assert wind.description == "Sturmböen" and wind.expires == future
     assert wind.expires_iso.startswith("20")
-    assert data.states["rain"].level == 0 and data.states["rain"].outlook_level is None
+    assert "rain" not in data.states  # a warning of unknown level, not "no danger"
     assert data.states["earthquake"].level == 0
     assert data.max_level == 2
     assert data.timestamp == 1794000000 and data.version == "v1"

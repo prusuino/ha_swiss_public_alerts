@@ -95,6 +95,10 @@ MAX_NEARBY_KM = 50
 
 DEFAULT_TIMEOUT = 20
 
+# The feed is normally a few seconds old. Beyond this its server still
+# answers, but nobody fills in new alerts any more.
+MAX_HEARTBEAT_AGE_SECONDS = 1800
+
 MAX_LISTED_ALERTS = 25
 
 STATIC_URL_BASE = "/swiss_public_alerts/static"

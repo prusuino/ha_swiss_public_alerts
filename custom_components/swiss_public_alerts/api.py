@@ -68,6 +68,18 @@ def _clean_text(value: str | None) -> str:
     return _WS_RE.sub(" ", text).strip()
 
 
+def _text_in(value: Any, key: str) -> str:
+    """The text of a field that the feed wraps in an object; a bare text is
+    taken as it is."""
+    if isinstance(value, dict):
+        value = value.get(key)
+    return _clean_text(value) if isinstance(value, str) else ""
+
+
+def _is_test(item: dict[str, Any]) -> bool:
+    return bool(item.get("testAlert") or item.get("technicalTestAlert"))
+
+
 def _parse_published(reference: str | None) -> datetime | None:
     """Extract the ISO timestamp from the CAP reference field.
 
@@ -240,6 +252,8 @@ class FeedData:
 
     alerts: tuple[Alert, ...]
     heartbeat_age_seconds: float | None
+    # Ids of alerts that are in the feed, but that nothing readable is known of.
+    unreadable: tuple[str, ...] = ()
 
 
 class AlertswissClient:
@@ -249,6 +263,7 @@ class AlertswissClient:
         self._session = session
         self.language = language
         self._unreadable: set[str] = set()
+        self._last: dict[str, Alert] = {}
 
     async def async_fetch(self) -> FeedData:
         """Fetch and parse the current feed."""
@@ -262,32 +277,46 @@ class AlertswissClient:
         except (ClientError, TimeoutError) as err:
             raise AlertswissApiError(f"Error fetching Alertswiss feed: {err}") from err
 
-        if not isinstance(raw, dict) or "alerts" not in raw:
+        if not isinstance(raw, dict) or not isinstance(raw.get("alerts"), list):
             raise AlertswissApiError("Unexpected Alertswiss feed structure")
 
         heartbeat_ms = raw.get("heartbeatAgeInMillis")
         heartbeat = heartbeat_ms / 1000 if isinstance(heartbeat_ms, (int, float)) else None
 
         alerts = []
+        unreadable = []
+        readable = 0
         for item in raw["alerts"]:
             try:
+                if not isinstance(item, dict) or not (_is_test(item) or item.get("identifier")):
+                    raise ValueError("no identifier")
                 alert = self._parse_alert(item)
             except (AttributeError, TypeError, ValueError) as err:
-                # One malformed entry must not hide the others.
-                identifier = str(item.get("identifier"))
+                # One malformed entry must not hide the others, and it is no
+                # end of the alert either: the version before goes on.
+                identifier = str(item.get("identifier")) if isinstance(item, dict) else "?"
                 if identifier not in self._unreadable:
                     self._unreadable.add(identifier)
                     _LOGGER.warning("Alertswiss alert %s could not be read: %r", identifier, err)
+                if (before := self._last.get(alert_key(identifier))) is not None:
+                    alerts.append(before)
+                else:
+                    unreadable.append(identifier)
                 continue
+            readable += 1
             if alert is not None:
                 alerts.append(alert)
-        return FeedData(alerts=tuple(alerts), heartbeat_age_seconds=heartbeat)
+        if unreadable and not readable:
+            # Not one bad entry but another format: that is no quiet day.
+            raise AlertswissApiError("None of the alerts in the feed could be read")
+        self._last = {alert_key(alert.identifier): alert for alert in alerts}
+        return FeedData(tuple(alerts), heartbeat, tuple(unreadable))
 
     def _parse_alert(self, item: Any) -> Alert | None:
         """Parse one alert, skipping test alerts and malformed entries."""
         if not isinstance(item, dict):
             return None
-        if item.get("testAlert") or item.get("technicalTestAlert"):
+        if _is_test(item):
             return None
         identifier = item.get("identifier")
         if not identifier:
@@ -301,7 +330,7 @@ class AlertswissClient:
         for area in item.get("areas") or []:
             if not isinstance(area, dict):
                 continue
-            desc = _clean_text((area.get("description") or {}).get("description"))
+            desc = _text_in(area.get("description"), "description")
             if desc:
                 area_descriptions.append(desc)
             for poly in area.get("polygons") or []:
@@ -326,6 +355,11 @@ class AlertswissClient:
                 if re.fullmatch(r"[a-z]{2}", code) and code not in cantons:
                     cantons.append(code)
 
+        if not polygons and not circles and not item.get("nationWide") and any(
+            area.get("polygons") or area.get("circles") for area in item.get("areas") or [] if isinstance(area, dict)
+        ):
+            raise ValueError("no area could be read")
+
         centroid = None
         vertices = [pt for poly in polygons for pt in poly] + [(c[0], c[1]) for c in circles]
         if vertices:
@@ -337,7 +371,7 @@ class AlertswissClient:
         instructions = tuple(
             text
             for entry in item.get("instructions") or []
-            if (text := _clean_text(entry.get("text")))
+            if (text := _text_in(entry, "text"))
         )
 
         publisher = _clean_text(item.get("publisherName"))
@@ -357,8 +391,8 @@ class AlertswissClient:
             canton_code = detect_canton(publisher) or (cantons[0] if cantons else None)
         return Alert(
             identifier=identifier,
-            title=_clean_text((item.get("title") or {}).get("title")) or identifier,
-            description=_clean_text((item.get("description") or {}).get("description")),
+            title=_text_in(item.get("title"), "title") or identifier,
+            description=_text_in(item.get("description"), "description"),
             event=_clean_text(item.get("event")),
             severity=item.get("severity") or SEVERITY_UNKNOWN,
             publisher=publisher,
@@ -377,6 +411,6 @@ class AlertswissClient:
             circles=tuple(circles),
             cantons=tuple(cantons),
             links=links,
-            contact=_clean_text((item.get("contact") or {}).get("contact")),
+            contact=_text_in(item.get("contact"), "contact"),
             machine_translated=bool(item.get("gtransOrigin")),
         )

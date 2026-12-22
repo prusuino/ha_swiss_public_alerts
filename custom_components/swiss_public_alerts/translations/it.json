@@ -267,6 +267,14 @@
       "title": "Swiss Public Alerts: servizio dati non raggiungibile",
       "description": "Il servizio all'indirizzo {host} non ha risposto per diversi aggiornamenti consecutivi. Controlla la connessione internet; se funziona, è il servizio stesso a essere guasto. Le entità restano non disponibili fino ad allora e si ripristinano da sole; questo avviso scompare con il prossimo aggiornamento riuscito."
     },
+    "feed_stale": {
+      "title": "Swiss Public Alerts: i dati di Alertswiss non sono aggiornati",
+      "description": "Il servizio Alertswiss risponde, ma non aggiorna le allerte da più di mezz'ora. Le allerte mostrate possono essere superate e quelle nuove possono mancare. Nel frattempo consulta www.alert.swiss o l'app Alertswiss. Questo avviso scompare appena i dati sono di nuovo aggiornati."
+    },
+    "alert_unreadable": {
+      "title": "Swiss Public Alerts: un'allerta non è leggibile",
+      "description": "Alertswiss contiene allerte che questa integrazione non riesce a leggere: {alerts}. Mancano nelle entità, quindi «non interessato» può essere errato. Consulta www.alert.swiss o l'app Alertswiss. Questo avviso scompare appena tutte le allerte sono di nuovo leggibili."
+    },
     "plz_unknown": {
       "title": "Swiss Public Alerts: codice postale {plz} sconosciuto",
       "description": "Il codice postale {plz} non è nei dati delle località del portale dei pericoli naturali, quindi i sensori dei pericoli naturali non sono disponibili. Controlla il codice postale nel dialogo «Configura» della voce; è atteso un NPA svizzero a quattro cifre. Questo avviso scompare appena la voce si carica con un codice postale noto."

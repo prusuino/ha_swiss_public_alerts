@@ -267,6 +267,14 @@
       "title": "Swiss Public Alerts: Datendienst nicht erreichbar",
       "description": "Der Dienst unter {host} hat mehrere Aktualisierungen in Folge nicht beantwortet. Prüfe deine Internetverbindung; ist sie in Ordnung, ist der Dienst selbst gestört. Die Entitäten bleiben bis dahin nicht verfügbar und erholen sich von selbst; dieser Hinweis verschwindet mit der nächsten erfolgreichen Aktualisierung."
     },
+    "feed_stale": {
+      "title": "Swiss Public Alerts: Alertswiss-Daten sind veraltet",
+      "description": "Der Dienst von Alertswiss antwortet, hat seine Meldungen aber seit mehr als einer halben Stunde nicht aktualisiert. Die angezeigten Meldungen können veraltet sein und neue können fehlen. Prüfe bis dahin www.alert.swiss oder die Alertswiss-App. Dieser Hinweis verschwindet, sobald die Daten wieder aktuell sind."
+    },
+    "alert_unreadable": {
+      "title": "Swiss Public Alerts: eine Meldung ist nicht lesbar",
+      "description": "Alertswiss enthält Meldungen, die diese Integration nicht lesen kann: {alerts}. Sie fehlen in den Entitäten, «nicht betroffen» kann also falsch sein. Prüfe www.alert.swiss oder die Alertswiss-App. Dieser Hinweis verschwindet, sobald alle Meldungen wieder lesbar sind."
+    },
     "plz_unknown": {
       "title": "Swiss Public Alerts: Postleitzahl {plz} unbekannt",
       "description": "Die Postleitzahl {plz} ist nicht im Ortsdatensatz des Naturgefahrenportals, darum sind die Naturgefahren-Sensoren nicht verfügbar. Prüfe die Postleitzahl im Dialog „Konfigurieren“ des Eintrags; erwartet wird eine vierstellige Schweizer PLZ. Dieser Hinweis verschwindet, sobald der Eintrag mit einer bekannten PLZ lädt."

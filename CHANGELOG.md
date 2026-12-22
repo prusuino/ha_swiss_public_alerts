@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.0 — 2026-12-22
+
+- **Fixed: the cards showed "✅ no alerts" while Alertswiss could not be reached.** They now say that the alerts are unknown.
+- **Fixed: an active alert was reported as over when a new version of it could not be read.** It stays active in its last readable version, and a notice under Repairs names alerts that cannot be read at all.
+- If nothing in the feed can be read, the entities become unavailable instead of showing 0 alerts.
+- New notice under Repairs when Alertswiss still answers but has not updated its alerts for more than half an hour.
+- A natural hazard warning without a readable level is shown as unknown instead of 0.
+
 ## 1.12.0 — 2026-12-17
 
 Alerts follow you when you are out, and you can hear of the ones next door.

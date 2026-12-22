@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_NEARBY_KM,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    MAX_HEARTBEAT_AGE_SECONDS,
     SEVERITY_RANK,
     SOURCE_ALERTSWISS,
     SOURCE_HAZARDS,
@@ -111,6 +112,14 @@ class AlertswissCoordinator(DataUpdateCoordinator[FeedData]):
                 translation_placeholders={"error": str(err)},
             ) from err
         self.issues.clear("unreachable", suffix="alertswiss")
+        if (feed.heartbeat_age_seconds or 0) > MAX_HEARTBEAT_AGE_SECONDS:
+            self.issues.raise_now("feed_stale")
+        else:
+            self.issues.clear("feed_stale")
+        if feed.unreadable:
+            self.issues.raise_now("alert_unreadable", {"alerts": ", ".join(feed.unreadable)})
+        else:
+            self.issues.clear("alert_unreadable")
         return feed
 
     # ---- filtered views used by all platforms -------------------------------

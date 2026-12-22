@@ -311,6 +311,8 @@ class AlertTracker:
         known_before = self._known
         after: dict[str, dict[str, dict[str, Any]]] = {}
         clears = [a for a in coordinator.data.alerts if a.all_clear]
+        # In the feed, but not readable: they go on, whatever they say now.
+        held = {key for i in coordinator.data.unreadable for key in (i, alert_key(i))}
         for place in self.places:
             position = place.position(self._hass)
             if position is None:  # a deleted zone (the repair notice says so) or a person without a position
@@ -322,12 +324,15 @@ class AlertTracker:
             relevant = coordinator.relevant_alerts()
             active = [a for a in relevant if a.identifier in near]
             known = known_before.get(place.key, {})
+            waiting = {key: before for key, before in known.items() if key in held}
+            known = {key: before for key, before in known.items() if key not in held}
             if place.moves:
                 others = [a for a in relevant if a.identifier not in near]
                 events, after[place.key] = compare_moving(known, active, clears, others, distances)
             else:
                 here = {a.identifier for a in clears if coordinator.passes(a) and a.identifier in near}
                 events, after[place.key] = compare(known, active, clears, here, distances)
+            after[place.key].update(waiting)
             if silent or place.key not in known_before or place.at_home(self._hass):
                 continue  # a new place starts with what is there
             if (listener := self._listeners.get(place.key)) is not None:

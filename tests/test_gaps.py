@@ -74,7 +74,7 @@ async def test_both_sources_down_at_the_start_are_tried_again(hass: HomeAssistan
 
 
 async def test_a_broken_item_does_not_take_the_others_with_it(caplog) -> None:
-    broken = item("POA-9-1", title="no object but a text")
+    broken = item("POA-9-1", instructions=5)
     client = AlertswissClient(_Session({"actual.json": {"alerts": [broken, item("POA-1-1")]}}), "de")
     for _ in range(2):
         data = await client.async_fetch()

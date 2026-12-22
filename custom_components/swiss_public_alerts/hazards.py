@@ -186,6 +186,7 @@ class HazardsClient:
         for hazard_type in HAZARD_TYPES:
             best: dict[str, Any] | None = None
             outlook_level: int | None = None
+            unreadable = False
             region_ids = self.location.region_ids(hazard_type)
             for entry in hazards.get(hazard_type) or []:
                 if not isinstance(entry, dict):
@@ -197,12 +198,17 @@ class HazardsClient:
                     continue
                 level = entry.get("warnlevel")
                 if not isinstance(level, int):
+                    unreadable = True
                     continue
                 if entry.get("is_outlook"):
                     if outlook_level is None or level > outlook_level:
                         outlook_level = level
                 elif best is None or level > best.get("warnlevel", 0):
                     best = entry
+            if unreadable and best is None:
+                # There is an entry for this place, but not its level: that
+                # is unknown, not "no danger".
+                continue
             states[hazard_type] = HazardState(
                 hazard_type=hazard_type,
                 level=best.get("warnlevel", 0) if best else 0,
