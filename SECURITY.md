@@ -11,3 +11,5 @@ What it contacts: `alertswiss.ch` for the alerts, `naturgefahren.ch` for the dan
 This integration only reads publicly published data from its official Swiss data source over HTTPS — it does not handle credentials, pass on personal data, or have write access to any external system. If you still believe you have found a security issue (e.g. in how data is parsed or how entities are exposed), please report it privately via [GitHub Security Advisories](../../security/advisories/new) rather than opening a public issue.
 
 For anything that is not security-sensitive (bugs, feature requests), please use the regular [Issues](../../issues) tab instead.
+
+A voice assistant with a language model can use this integration, from Home Assistant 2026.10 on. What is asked, and the answer, then go to the model the user has chosen, which may run in a cloud. Which places and persons are watched, and whether an alert affects them, is passed on only where their *affected* sensor is exposed to the assistant; the place of the danger levels only where the sensor for the highest level is.

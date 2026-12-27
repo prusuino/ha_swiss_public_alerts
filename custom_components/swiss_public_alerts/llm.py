@@ -54,7 +54,7 @@ ALERTS_PROMPT = (
 HAZARDS_PROMPT = (
     "For the danger level of natural hazards in Switzerland (wind, thunderstorm, rain, snow, slippery roads, heat, frost, "
     "forest fire, flood, avalanches, drought) use swiss_public_alerts__get_natural_hazards. Levels go from 1 (none or "
-    "minor) to 5 (very high); 0 means that nothing is in force."
+    "minor) to 5 (very high). 0 is not a level: no level is published there right now; never call that no danger."
 )
 
 

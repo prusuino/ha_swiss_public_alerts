@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.14.0 — 2026-12-27
 
 - **New: ask your voice assistant about alerts.** "Is there an alert, and what should I do?", "How high is the forest fire danger in Chur?" If your assistant uses a language model with access to Assist, it can now read the alerts in force with the instructions of the authority, by canton if you like, and the danger levels of any place where that source is switched on. Nothing to set up; it needs Home Assistant 2026.10 or newer. Whether one of your places or persons is affected is only told where you have exposed that sensor.
 - **Fixed: a postal code could not be removed by emptying the field.** Home Assistant leaves an emptied field out of the answer, and the dialog put the old text back.
