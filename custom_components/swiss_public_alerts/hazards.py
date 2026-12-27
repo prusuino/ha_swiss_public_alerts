@@ -179,7 +179,15 @@ class HazardsClient:
 
         return self._parse(self._cached_raw, version)
 
-    def _parse(self, raw: dict[str, Any], version: str) -> HazardsData:
+    def at(self, location: HazardLocation) -> HazardsData | None:
+        """The levels at another place, out of the document read last; None
+        before the first read."""
+        if self._cached_raw is None:
+            return None
+        return self._parse(self._cached_raw, self._cached_version or "", location)
+
+    def _parse(self, raw: dict[str, Any], version: str, location: HazardLocation | None = None) -> HazardsData:
+        place = location or self.location
         now = time.time()
         states: dict[str, HazardState] = {}
         hazards = raw.get("hazards") or {}
@@ -187,7 +195,7 @@ class HazardsClient:
             best: dict[str, Any] | None = None
             outlook_level: int | None = None
             unreadable = False
-            region_ids = self.location.region_ids(hazard_type)
+            region_ids = place.region_ids(hazard_type)
             for entry in hazards.get(hazard_type) or []:
                 if not isinstance(entry, dict):
                     continue

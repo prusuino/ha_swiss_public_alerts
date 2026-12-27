@@ -83,7 +83,9 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
                     unit_of_measurement="km",
                 )
             ),
-            vol.Optional(CONF_PLZ, default=defaults.get(CONF_PLZ, "")): TextSelector(),
+            # A suggestion, not a default: Home Assistant leaves an emptied field out
+            # of the answer, and a default would bring the old text back.
+            vol.Optional(CONF_PLZ, description={"suggested_value": defaults.get(CONF_PLZ, "")}): TextSelector(),
             vol.Required(
                 CONF_LANGUAGE, default=defaults.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
             ): SelectSelector(

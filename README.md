@@ -29,6 +29,7 @@ Optionally, it also tracks the **natural hazard danger levels** for your locatio
 - **Three dashboard cards**: ticker, alert and list, filtered by canton, distance or severity, plus a dashboard strategy
 - **Hazard maps for cards**: the danger level of every region for forest fire, flood and drought
 - **For automations**: four triggers, two conditions and ready-made notification blueprints, no templates needed
+- **Ask your voice assistant**: with a language model behind it, it tells what is going on and what the authority says to do ([how it works](https://github.com/prusuino/ha_swiss_public_alerts#voice-assistant))
 
 ![The bundled cards on a dashboard: ticker, alert details with the machine translation note and the links of the authority, a map and the list of all alerts](assets/screenshot_dashboard.png)
 
@@ -129,6 +130,23 @@ The map markers are different again: a marker is named after the alert's title, 
   ```
 
   This lists the current alarms (severity *severe*), in any language.
+
+## Voice assistant
+
+If your voice assistant uses a language model (one of Home Assistant's conversation integrations for cloud or local models, with **Assist** selected under *Control Home Assistant*), it can look up the official alerts by itself, from Home Assistant 2026.10 on. There is nothing to configure. Ask for example:
+
+- "Is there an alert, and what should I do?"
+- "Are there any alerts in the canton of Uri?"
+- "How high is the forest fire danger in Chur?" (with the natural hazard levels switched on)
+
+Good to know:
+
+- **The authority's own words.** The assistant gets the text and the instructions of the alert and is told to pass them on as they are.
+- **Your places.** Expose *Home location affected*, or the *affected* sensor of a zone or a person, to the assistant (**Settings → Voice assistants → Expose**), and it can say whether an alert covers that place. Without that, neither the place nor the person is mentioned. What you ask, and the answers, go to the model you have chosen.
+- **Any place for the danger levels.** Town or postal code; for your own place, expose the sensor for the highest level.
+- **It does not replace the siren.** An assistant answers when asked. For being told, use the [events](https://github.com/prusuino/ha_swiss_public_alerts#events-every-single-alert) and notifications.
+- **Only reading.** The tools use what the integration has read anyway and ask nobody.
+- **Not without a language model.** Home Assistant's built-in assistant only understands fixed sentences and does not use this.
 
 ## Automations
 

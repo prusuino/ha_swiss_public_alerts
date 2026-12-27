@@ -100,3 +100,16 @@ async def test_options_flow_validates_like_setup(hass: HomeAssistant, enable_cus
     assert entry.options[CONF_DATA_SOURCES] == [SOURCE_HAZARDS]
     assert entry.options[CONF_LANGUAGE] == "fr"
     assert entry.options[CONF_UPDATE_INTERVAL] == 300 and isinstance(entry.options[CONF_UPDATE_INTERVAL], int)
+
+
+async def test_an_emptied_postal_code_is_removed(hass: HomeAssistant, enable_custom_integrations, fake_feeds) -> None:
+    """Home Assistant leaves an emptied optional field out of the answer."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, title="Swiss Public Alerts", data={**INPUT, CONF_PLZ: "8001"})
+    entry.add_to_hass(hass)
+    with patch("custom_components.swiss_public_alerts.async_setup_entry", return_value=True):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    answer = {key: value for key, value in INPUT.items() if key != CONF_PLZ}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], answer)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_PLZ] == ""
