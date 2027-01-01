@@ -141,12 +141,25 @@ else:
             before = self._before(from_state, to_state)
             return before is not None and before.state == STATE_ON
 
+    # The sensors that count alerts: all of Switzerland and the home location.
+    _COUNT_KEYS = ("active_alerts", "home_alerts")
+
     class _AlertCountIncreased(_AcrossGaps):
         """A count sensor goes up: at least one new alert was published.
 
         After a gap the count is compared with the last one before it."""
 
         _domain_specs = COUNT_DOMAIN_SPECS
+
+        def entity_filter(self, entities: set[str]) -> set[str]:
+            """The two alert counts only, not the danger levels or the feed's age."""
+            registry = er.async_get(self._hass)
+            return {
+                entity_id
+                for entity_id in super().entity_filter(entities)
+                if (entry := registry.async_get(entity_id)) is not None
+                and entry.translation_key in _COUNT_KEYS
+            }
 
         def is_valid_state(self, state: State, report_not_triggered: NotTriggeredReasonReporter) -> bool:
             super().is_valid_state(state, report_not_triggered)

@@ -272,3 +272,30 @@ async def test_hazard_level_reached(hass: HomeAssistant, feeds: Feeds) -> None:
     feeds.hazards = _hazards(4)  # risen during the outage
     await refresh(hass, entry)
     assert len(calls) == 2
+
+
+async def test_alert_count_increased_leaves_the_danger_levels_alone(hass: HomeAssistant, feeds: Feeds) -> None:
+    """A target that expands to every sensor (a device, an area, a label)
+    only counts alerts: a danger level or the feed's age going up is no new alert."""
+    feeds.hazards = _hazards(1)
+    entry = await setup(hass, feeds, BOTH)
+    registry = er.async_get(hass)
+    heartbeat = entity_id(hass, entry, "heartbeat_age")
+    registry.async_update_entity(heartbeat, disabled_by=None)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    sensors = [e.entity_id for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "sensor"]
+    assert {entity_id(hass, entry, s) for s in ("hazard_wind", "highest_hazard", "heartbeat_age", "active_alerts", "home_alerts")} <= set(sensors)
+    calls = await _automation(hass, trigger={"trigger": "swiss_public_alerts.alert_count_increased", "target": {"entity_id": sensors}})
+    feeds.hazards = _hazards(2)
+    feeds.alertswiss = feed(heartbeat=900.0)  # the feed's heartbeat grows older
+    await refresh(hass, entry)
+    assert hass.states.get(entity_id(hass, entry, "hazard_wind")).state == "2"
+    assert float(hass.states.get(heartbeat).state) == 900.0
+    assert len(calls) == 0
+    feeds.alertswiss = feed(circle_item(), heartbeat=900.0)  # an alert elsewhere: the active count goes up
+    await refresh(hass, entry)
+    assert len(calls) == 1
+    feeds.alertswiss = feed(circle_item(), item("POA-HOME"), heartbeat=900.0)  # both counts go up
+    await refresh(hass, entry)
+    assert len(calls) == 3
